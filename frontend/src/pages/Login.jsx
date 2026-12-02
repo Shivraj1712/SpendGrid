@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Wallet } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 
 export default function Login() {
   const { login, isAuthenticated, loading } = useAuth();
+  const { toast } = useToast();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -33,9 +35,12 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login({ email: trimmedEmail, password });
+      toast.success("Welcome back to SpendGrid!");
       navigate("/dashboard", { replace: true });
     } catch (err) {
-      setError(err.message || "Invalid email or password.");
+      const msg = err.message || "Wrong email or password. Please check your credentials.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }

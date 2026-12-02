@@ -34,13 +34,13 @@ export default function CategoryChart({ categoryStats = [], totalAmount = 0 }) {
 
   if (items.length === 0 || computedTotal <= 0) {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+      <div className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-6">
         <h2 className="text-base font-semibold text-white">Spending by Category</h2>
         <p className="mt-1 text-xs text-slate-400">
-          Add your first expense to see your category distribution.
+          Your category breakdown will appear here once you add expenses.
         </p>
-        <div className="mt-8 flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-800 text-sm text-slate-500">
-          No category data yet
+        <div className="mt-6 flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-800 text-xs text-slate-500">
+          No category spending recorded yet
         </div>
       </div>
     );
@@ -51,18 +51,18 @@ export default function CategoryChart({ categoryStats = [], totalAmount = 0 }) {
   let cumulativeOffset = 0;
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-      <div className="mb-5 flex items-center justify-between">
+    <div className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-6">
+      <div className="mb-6 flex items-center justify-between">
         <div>
           <h2 className="text-base font-semibold text-white">Spending by Category</h2>
-          <p className="text-xs text-slate-400">Synced with your profile summary</p>
+          <p className="mt-0.5 text-xs text-slate-400">
+            Distribution across {items.length}{" "}
+            {items.length === 1 ? "active category" : "active categories"}
+          </p>
         </div>
-        <span className="text-xs font-medium text-slate-400">
-          {items.length} {items.length === 1 ? "category" : "categories"}
-        </span>
       </div>
 
-      <div className="flex flex-col items-center gap-6 sm:flex-row">
+      <div className="flex flex-col items-center gap-8 md:flex-row">
         <div className="relative flex h-44 w-44 shrink-0 items-center justify-center">
           <svg viewBox="0 0 150 150" className="h-full w-full -rotate-90">
             <circle
@@ -71,7 +71,7 @@ export default function CategoryChart({ categoryStats = [], totalAmount = 0 }) {
               r={radius}
               fill="transparent"
               stroke="#1e293b"
-              strokeWidth="18"
+              strokeWidth="16"
             />
             {items.map((item) => {
               const fraction = item.amount / computedTotal;
@@ -87,7 +87,7 @@ export default function CategoryChart({ categoryStats = [], totalAmount = 0 }) {
                   r={radius}
                   fill="transparent"
                   stroke={item.color}
-                  strokeWidth="18"
+                  strokeWidth="16"
                   strokeDasharray={`${dashLength} ${circumference}`}
                   strokeDashoffset={dashOffset}
                 />
@@ -95,18 +95,20 @@ export default function CategoryChart({ categoryStats = [], totalAmount = 0 }) {
             })}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400">Total</span>
-            <span className="text-lg font-bold text-white">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+              Total
+            </span>
+            <span className="mt-0.5 text-lg font-bold tabular-nums text-white">
               {computedTotal.toLocaleString()}
             </span>
           </div>
         </div>
 
-        <div className="w-full flex-1 space-y-3">
+        <div className="w-full flex-1 space-y-3.5">
           {items.map((item) => {
             const pct = Math.round((item.amount / computedTotal) * 100);
             return (
-              <div key={item.category} className="space-y-1">
+              <div key={item.category} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <span
@@ -115,17 +117,19 @@ export default function CategoryChart({ categoryStats = [], totalAmount = 0 }) {
                     />
                     <span className="font-medium text-slate-200">{item.label}</span>
                     {item.count !== null && (
-                      <span className="text-slate-500">({item.count})</span>
+                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                        {item.count}
+                      </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3 tabular-nums">
                     <span className="font-semibold text-white">
                       {item.amount.toLocaleString()}
                     </span>
                     <span className="w-9 text-right text-slate-400">{pct}%</span>
                   </div>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
                   <div
                     className="h-full rounded-full transition-all"
                     style={{
@@ -142,4 +146,3 @@ export default function CategoryChart({ categoryStats = [], totalAmount = 0 }) {
     </div>
   );
 }
-
