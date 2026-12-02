@@ -1,0 +1,718 @@
+openapi: 3.0.3
+info:
+  title: SpendGrid API
+  version: 2.0.0
+  description: >
+    REST API for SpendGrid expense tracking, user authentication, profile management,
+    category filtering, and search built with Go, Fiber v3, and PostgreSQL.
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+tags:
+  - name: User
+    description: User registration, authentication, profile, and password management
+  - name: Expense
+    description: Authenticated expense CRUD, search, and category filtering
+
+components:
+  securitySchemes:
+    AccessTokenCookie:
+      type: apiKey
+      in: cookie
+      name: SpendGrid_AccessToken
+    RefreshTokenCookie:
+      type: apiKey
+      in: cookie
+      name: SpendGrid_RefreshToken
+
+  schemas:
+    ExpenseCategory:
+      type: string
+      description: Case-insensitive expense category
+      enum:
+        - food
+        - entertainment
+        - utilities
+        - transport
+        - shopping
+        - health
+        - others
+      example: food
+
+    RegisterRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: Shivraj
+        email:
+          type: string
+          format: email
+          example: shivraj@example.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: Password@123
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: shivraj@example.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: NewPassword@123
+
+    UserDetailsRequest:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: Shivrajsinh
+        email:
+          type: string
+          format: email
+          example: shivraj@example.com
+
+    UpdatePasswordRequest:
+      type: object
+      required:
+        - password
+      properties:
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: NewPassword@123
+
+    ExpenseRequest:
+      type: object
+      required:
+        - title
+        - description
+        - category
+        - amount
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 50
+          example: Team Lunch
+        description:
+          type: string
+          minLength: 1
+          example: Lunch near campus
+        category:
+          $ref: "#/components/schemas/ExpenseCategory"
+        amount:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 450
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: d910b69e-d0f2-4ead-9e1b-869360c4173b
+        name:
+          type: string
+          example: Shivrajsinh
+        email:
+          type: string
+          format: email
+          example: shivraj@example.com
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-12-02T13:53:19.210741+05:30"
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+
+    CategoryStat:
+      type: object
+      properties:
+        category:
+          type: string
+          example: Food
+        total_amount:
+          type: integer
+          format: int64
+          example: 450
+        count:
+          type: integer
+          example: 1
+
+    TotalStats:
+      type: object
+      properties:
+        total_amount:
+          type: integer
+          format: int64
+          example: 450
+        no_of_expenses:
+          type: integer
+          example: 1
+
+    UserProfile:
+      allOf:
+        - $ref: "#/components/schemas/User"
+        - type: object
+          properties:
+            category_stats:
+              type: array
+              items:
+                $ref: "#/components/schemas/CategoryStat"
+            total_stats:
+              $ref: "#/components/schemas/TotalStats"
+
+    Expense:
+      type: object
+      properties:
+        expense_id:
+          type: string
+          format: uuid
+          example: 496c218f-5888-4f97-b2af-f29456224edc
+        user_id:
+          type: string
+          format: uuid
+          example: d910b69e-d0f2-4ead-9e1b-869360c4173b
+        title:
+          type: string
+          example: Team Lunch
+        description:
+          type: string
+          example: Lunch near campus
+        category:
+          type: string
+          example: Food
+        amount:
+          type: integer
+          format: int64
+          example: 450
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-12-02T14:02:29.328781+05:30"
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+
+    MessageResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Operation completed successfully
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Unauthorized
+        request_id:
+          type: string
+          example: xjIHD2r0VGARH9LHU_q2T6Wf4fOiMTcA_Grvfy913Lo
+
+paths:
+  /api/v2/user/register:
+    post:
+      tags:
+        - User
+      summary: Register a new user account
+      description: Creates a new user account and sets the `SpendGrid_RefreshToken` HTTP-only cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: User registered successfully
+          headers:
+            Set-Cookie:
+              description: Sets HTTP-only `SpendGrid_RefreshToken` cookie (72h expiry)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  user:
+                    $ref: "#/components/schemas/User"
+        "400":
+          description: Invalid request body or validation failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: User with email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v2/user/login:
+    post:
+      tags:
+        - User
+      summary: Authenticate user and issue session cookie
+      description: Validates credentials and sets the `SpendGrid_RefreshToken` HTTP-only cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          headers:
+            Set-Cookie:
+              description: Sets HTTP-only `SpendGrid_RefreshToken` cookie (72h expiry)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  user:
+                    $ref: "#/components/schemas/User"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v2/user/logout:
+    post:
+      tags:
+        - User
+      summary: Log out current user
+      description: Expires both `SpendGrid_AccessToken` and `SpendGrid_RefreshToken` HTTP-only cookies.
+      security:
+        - AccessTokenCookie: []
+        - RefreshTokenCookie: []
+      responses:
+        "200":
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v2/user/profile:
+    get:
+      tags:
+        - User
+      summary: Get authenticated user profile and expense summary stats
+      security:
+        - AccessTokenCookie: []
+        - RefreshTokenCookie: []
+      responses:
+        "200":
+          description: User profile with aggregated category and total expense stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      tags:
+        - User
+      summary: Update user name and email
+      security:
+        - AccessTokenCookie: []
+        - RefreshTokenCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserDetailsRequest"
+      responses:
+        "200":
+          description: User details updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Details Updated Successfully
+                  data:
+                    $ref: "#/components/schemas/UserDetailsRequest"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v2/user/password:
+    put:
+      tags:
+        - User
+      summary: Update user password
+      security:
+        - AccessTokenCookie: []
+        - RefreshTokenCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePasswordRequest"
+      responses:
+        "200":
+          description: Password updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v2/expense:
+    get:
+      tags:
+        - Expense
+      summary: List all expenses for the authenticated user
+      security:
+        - AccessTokenCookie: []
+        - RefreshTokenCookie: []
+      responses:
+        "200":
+          description: List of user expenses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Expense"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      tags:
+        - Expense
+      summary: Create a new expense
+      security:
+        - AccessTokenCookie: []
+        - RefreshTokenCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseRequest"
+      responses:
+        "201":
+          description: Expense created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Expense"
+        "400":
+          description: Invalid request body or category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v2/expense/{id}:
+    put:
+      tags:
+        - Expense
+      summary: Update an existing expense by ID
+      security:
+        - AccessTokenCookie: []
+        - RefreshTokenCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Expense UUID
+          schema:
+            type: string
+            format: uuid
+            example: 496c218f-5888-4f97-b2af-f29456224edc
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseRequest"
+      responses:
+        "200":
+          description: Expense updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Expense Updated Successfully
+                  data:
+                    $ref: "#/components/schemas/Expense"
+        "400":
+          description: Invalid UUID, request body, or category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Expense not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      tags:
+        - Expense
+      summary: Delete an expense by ID
+      security:
+        - AccessTokenCookie: []
+        - RefreshTokenCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Expense UUID
+          schema:
+            type: string
+            format: uuid
+            example: 496c218f-5888-4f97-b2af-f29456224edc
+      responses:
+        "200":
+          description: Expense deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Invalid expense UUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Expense not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v2/expense/search:
+    get:
+      tags:
+        - Expense
+      summary: Search expenses by keyword
+      security:
+        - AccessTokenCookie: []
+        - RefreshTokenCookie: []
+      parameters:
+        - name: search
+          in: query
+          required: true
+          description: Non-empty search query matching expense title or description
+          schema:
+            type: string
+            minLength: 1
+            example: lunch
+      responses:
+        "200":
+          description: Matching expenses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Expense"
+        "400":
+          description: Missing or empty search query parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v2/expense/filter:
+    get:
+      tags:
+        - Expense
+      summary: Filter expenses by category
+      security:
+        - AccessTokenCookie: []
+        - RefreshTokenCookie: []
+      parameters:
+        - name: category
+          in: query
+          required: true
+          description: Expense category to filter by (case-insensitive)
+          schema:
+            $ref: "#/components/schemas/ExpenseCategory"
+      responses:
+        "200":
+          description: Expenses matching the requested category
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Expense"
+        "400":
+          description: Missing or invalid category query parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
