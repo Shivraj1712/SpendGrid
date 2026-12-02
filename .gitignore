@@ -1,0 +1,57 @@
+# Environment & secrets (keep .env.example tracked)
+.env
+.env.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Go & Air (hot reload)
+tmp/
+bin/
+vendor/
+build-errors.log
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.*
+cover.out
+backend/api
+backend/main
+
+# Frontend (React / Vite / Node)
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local databases, volumes & logs
+pgdata/
+redis_data/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+*.log
+logs/
+
+# Editors & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+

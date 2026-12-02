@@ -3,13 +3,17 @@ package app
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"github.com/Shivraj1712/SpendGrid.git/internal/config"
 	"github.com/Shivraj1712/SpendGrid.git/internal/database"
 	"github.com/Shivraj1712/SpendGrid.git/internal/middleware"
+	"github.com/Shivraj1712/SpendGrid.git/internal/routes"
+	"github.com/Shivraj1712/SpendGrid.git/internal/validator"
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/requestid"
+	"github.com/gofiber/fiber/v3/middleware/static"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -23,12 +27,19 @@ type App struct {
 // New initializes the Fiber instance, connects to PostgreSQL, and attaches global middlewares and hooks.
 func New(cfg *config.Config) (*App, error) {
 	app := fiber.New(fiber.Config{
-		AppName:       "SpendGrid API",
-		ReadTimeout:   3 * time.Second,
-		WriteTimeout:  5 * time.Second,
-		ErrorHandler:  middleware.ErrorHandler,
-		StrictRouting: true,
-		BodyLimit:     5 * 1024 * 1024,
+		AppName:         "SpendGrid API",
+		ReadTimeout:     3 * time.Second,
+		WriteTimeout:    5 * time.Second,
+		ErrorHandler:    middleware.ErrorHandler,
+		BodyLimit:       5 * 1024 * 1024,
+		StructValidator: validator.NewValidator(),
+		TrustProxy:      true,
+		StrictRouting:   false,
+		ProxyHeader:     fiber.HeaderXForwardedFor,
+		TrustProxyConfig: fiber.TrustProxyConfig{
+			Private:   true,
+			LinkLocal: true,
+		},
 	})
 	application := App{
 		Fiber: app,
@@ -42,9 +53,13 @@ func New(cfg *config.Config) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-
+	slog.Info("Database Connected Successfully!")
 	application.DB = db
 	application.middlewares()
+	routes.UserRoutes(application.Fiber, application.Cfg, application.DB, application.Cfg.AccessSecret, application.Cfg.RefreshSecret)
+	routes.ExpenseRoutes(application.Fiber, application.DB, application.Cfg)
+	// documentation
+	application.Fiber.Use("/api/v2/docs/*", static.New("./docs"))
 	application.hooks()
 	return &application, nil
 }

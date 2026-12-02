@@ -125,8 +125,8 @@ func Authenticate(cfg *config.Config) fiber.Handler {
 			Value:    newAccessToken,
 			Expires:  time.Now().Add(15 * time.Minute),
 			HTTPOnly: true,
-			SameSite: fiber.CookieSameSiteLaxMode,
-			Secure:   false,
+			SameSite: fiber.CookieSameSiteNoneMode,
+			Secure:   true,
 		})
 
 		c.Cookie(&fiber.Cookie{
@@ -135,8 +135,8 @@ func Authenticate(cfg *config.Config) fiber.Handler {
 			Value:    newRefreshToken,
 			Expires:  time.Now().Add(72 * time.Hour),
 			HTTPOnly: true,
-			SameSite: fiber.CookieSameSiteLaxMode,
-			Secure:   false,
+			SameSite: fiber.CookieSameSiteNoneMode,
+			Secure:   true,
 		})
 		return c.Next()
 	}

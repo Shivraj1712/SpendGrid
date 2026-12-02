@@ -40,7 +40,11 @@ func (r *userServiceHandler) LoginService(ctx context.Context, email, password s
 	user, err := r.userRepo.GetUserByEmail(ctx, email)
 	if err != nil {
 		// User does not exist or DB lookup failed
-		return nil, err
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, fiber.ErrNotFound
+		} else {
+			return nil, fiber.ErrInternalServerError
+		}
 	}
 	err = auth.VerifyPassword(password, user.PasswordHash)
 	if err != nil {
