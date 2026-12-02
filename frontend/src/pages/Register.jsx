@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Wallet } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 
 export default function Register() {
   const { register, isAuthenticated, loading } = useAuth();
+  const { toast } = useToast();
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
@@ -40,9 +42,12 @@ export default function Register() {
     setSubmitting(true);
     try {
       await register({ name: trimmedName, email: trimmedEmail, password });
+      toast.success("Account created! Welcome to SpendGrid.");
       navigate("/dashboard", { replace: true });
     } catch (err) {
-      setError(err.message || "Could not create account.");
+      const msg = err.message || "Could not create your account. Please try again.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
