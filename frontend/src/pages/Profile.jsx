@@ -95,14 +95,6 @@ export default function Profile() {
                 <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>Edit Details</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setPasswordModalOpen(true)}
-                className="sg-btn-secondary text-xs"
-              >
-                <KeyRound className="h-3.5 w-3.5 text-[#722F37]" strokeWidth={1.75} />
-                <span>Change Password</span>
-              </button>
             </div>
           </div>
         </section>

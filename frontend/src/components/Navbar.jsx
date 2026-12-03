@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ChevronRight,
-  Home as HomeIcon,
   Landmark,
   LayoutDashboard,
   LogOut,
@@ -16,7 +15,6 @@ import { useToast } from "../context/ToastContext";
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/profile", label: "Profile & Analytics", icon: UserIcon },
-  { to: "/", label: "Product Overview", icon: HomeIcon, end: true },
 ];
 
 const PAGE_TITLES = {

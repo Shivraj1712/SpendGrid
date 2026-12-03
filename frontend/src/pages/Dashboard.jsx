@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   AlertCircle,
-  ArrowUpRight,
   Calculator,
   Filter,
   Layers,
@@ -22,7 +20,6 @@ import {
   searchExpenses,
   updateExpense,
 } from "../api/expenses";
-import CategoryChart from "../components/CategoryChart";
 import DeleteExpenseModal from "../components/DeleteExpenseModal";
 import ExpenseFormModal from "../components/ExpenseFormModal";
 import ExpenseList from "../components/ExpenseList";
@@ -99,7 +96,8 @@ export default function Dashboard() {
   async function handleClearSearch() {
     setSearchInput("");
     setActiveSearch("");
-    await loadExpenses({ search: "", category: activeCategory });
+    setActiveCategory("all");
+    await loadExpenses({ search: "", category: "all" });
   }
 
   async function handleCategoryChange(category) {
@@ -177,10 +175,6 @@ export default function Dashboard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link to="/profile" className="sg-btn-secondary text-xs">
-              <span>Full Analytics</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#6B625B]" strokeWidth={1.75} />
-            </Link>
             <button type="button" onClick={openCreateModal} className="sg-btn-primary text-xs sm:text-sm">
               <Plus className="h-4 w-4" strokeWidth={1.75} />
               <span>Add Expense</span>
@@ -248,9 +242,8 @@ export default function Dashboard() {
           </div>
         </section>
 
-        <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          <div className="space-y-4 xl:col-span-8">
-            <div className="sg-card space-y-3 p-4">
+        <section className="space-y-4">
+          <div className="sg-card space-y-3 p-4">
               <form onSubmit={handleSearchSubmit} className="flex flex-col gap-2 sm:flex-row">
                 <div className="relative flex-1">
                   <Search
@@ -265,7 +258,8 @@ export default function Dashboard() {
                       setSearchInput(next);
                       if (next.trim() === "" && activeSearch !== "") {
                         setActiveSearch("");
-                        loadExpenses({ search: "", category: activeCategory });
+                        setActiveCategory("all");
+                        loadExpenses({ search: "", category: "all" });
                       }
                     }}
                     placeholder="Search by title, description, or exact INR amount..."
@@ -363,15 +357,6 @@ export default function Dashboard() {
               onDelete={setExpenseToDelete}
               onCreate={!isFiltered ? openCreateModal : undefined}
             />
-          </div>
-
-          <aside className="space-y-4 xl:col-span-4">
-            <CategoryChart
-              categoryStats={profile?.category_stats || []}
-              totalAmount={totalAmount}
-              compact
-            />
-          </aside>
         </section>
       </main>
 
