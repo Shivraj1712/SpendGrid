@@ -2,105 +2,90 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight,
   BarChart3,
+  Check,
   Filter,
+  Landmark,
   Lock,
   Receipt,
   Search,
-  ShieldCheck,
-  Sparkles,
-  Wallet,
+  UserCheck,
 } from "lucide-react";
+import { EXPENSE_CATEGORIES } from "../api/expenses";
 import { useAuth } from "../context/AuthContext";
+import { formatCategoryLabel, formatINR } from "../utils/formatters";
 
 const FEATURES = [
   {
     icon: Receipt,
-    title: "Quick Expense Logging",
+    title: "Structured Expense Ledger",
     description:
-      "Add, update, or remove expenses in seconds with clear details for title, notes, category, and amount.",
+      "Log, edit, and review daily expenses in Indian Rupees with clear titles, notes, dates, and categories.",
   },
   {
     icon: BarChart3,
-    title: "Visual Spending Breakdown",
+    title: "Category Spend Breakdown",
     description:
-      "See where your money goes at a glance with an interactive category chart, total spend, and expense counts.",
+      "Track how spending is distributed across categories with live totals, entry counts, and clear percentage shares.",
   },
   {
     icon: Search,
-    title: "Instant Search",
+    title: "Instant Keyword & Amount Search",
     description:
-      "Find any past expense right away by searching words in its title, description, or the exact amount.",
+      "Locate any past transaction immediately by searching words in its title, description, or exact INR amount.",
   },
   {
     icon: Filter,
-    title: "One-Click Category Filters",
+    title: "Focused Category Filtering",
     description:
-      "Focus on a single spending area like Food, Transport, or Utilities anytime, or view all expenses together.",
+      "Isolate a single spending category such as Food, Utilities, or Transport in one click, or inspect everything together.",
   },
   {
     icon: Lock,
-    title: "Private Personal Ledger",
+    title: "Protected Personal Sessions",
     description:
-      "Your expense history stays tied to your own protected account so only you can view and manage your records.",
+      "Your ledger stays private behind your personal account with session protection handled automatically.",
   },
   {
-    icon: ShieldCheck,
-    title: "Simple Account Controls",
+    icon: UserCheck,
+    title: "Dedicated Account Management",
     description:
-      "Review your account details and update your name, email, or password whenever you need from your profile.",
+      "Update your profile details, review lifetime summaries, and change your password anytime from your profile.",
   },
-];
-
-const CATEGORIES = [
-  "Food",
-  "Entertainment",
-  "Utilities",
-  "Transport",
-  "Shopping",
-  "Health",
-  "Others",
 ];
 
 export default function Home() {
   const { isAuthenticated, loading, user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+    <div className="min-h-screen bg-[#FAF7F1] text-[#292524]">
+      <header className="sticky top-0 z-30 border-b border-[#E8DCC6] bg-white">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
-              <Wallet className="h-5 w-5" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#722F37] text-white">
+              <Landmark className="h-4 w-4" strokeWidth={1.75} />
             </div>
-            <span className="text-lg font-semibold tracking-tight text-white">SpendGrid</span>
+            <span className="font-display text-lg font-bold tracking-tight text-[#292524]">
+              SpendGrid
+            </span>
           </Link>
 
           <div className="flex items-center gap-2.5">
             {!loading && isAuthenticated ? (
               <>
-                <span className="hidden text-xs text-slate-400 sm:inline">
-                  Signed in as <strong className="text-slate-200">{user?.name}</strong>
+                <span className="hidden text-xs text-[#6B625B] sm:inline">
+                  Signed in as <strong className="font-semibold text-[#292524]">{user?.name}</strong>
                 </span>
-                <Link
-                  to="/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
-                >
-                  <span>Go to Dashboard</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                <Link to="/dashboard" className="sg-btn-primary text-xs sm:text-sm">
+                  <span>Open Dashboard</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                 </Link>
               </>
             ) : (
               <>
-                <Link
-                  to="/login"
-                  className="rounded-lg border border-slate-800 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-700 hover:bg-slate-800"
-                >
+                <Link to="/login" className="sg-btn-secondary text-xs sm:text-sm">
                   Sign In
                 </Link>
-                <Link
-                  to="/register"
-                  className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
-                >
+                <Link to="/register" className="sg-btn-primary text-xs sm:text-sm">
                   Get Started
                 </Link>
               </>
@@ -109,95 +94,92 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-        <section className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Personal Expense Tracker</span>
-          </div>
+      <main className="sg-page-enter mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <section className="rounded-lg border border-[#E8DCC6] bg-white p-8 shadow-xs sm:p-12">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#722F37]">
+              Personal Expense Management
+            </p>
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#292524] sm:text-4xl">
+              Disciplined expense tracking built for financial clarity.
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-[#57534E]">
+              Record everyday expenses in {formatINR(0).replace("0", "")} INR, filter across seven
+              structured categories, search by keyword or exact amount, and review lifetime totals
+              in a calm, distraction-free workspace.
+            </p>
 
-          <h1 className="mt-6 text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            Clear, fast expense tracking without the spreadsheet clutter.
-          </h1>
-
-          <p className="mt-4 text-base leading-relaxed text-slate-400 sm:text-lg">
-            SpendGrid helps you log daily expenses, filter across categories, search by keyword or
-            exact amount, and understand where your money goes with real-time spending breakdowns.
-          </p>
-
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            {!loading && isAuthenticated ? (
-              <>
-                <Link
-                  to="/dashboard"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 sm:w-auto"
-                >
-                  <span>Open Dashboard</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/profile"
-                  className="inline-flex w-full items-center justify-center rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 sm:w-auto"
-                >
-                  Account Settings
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/register"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 sm:w-auto"
-                >
-                  <span>Create Free Account</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/login"
-                  className="inline-flex w-full items-center justify-center rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 sm:w-auto"
-                >
-                  Sign In to Existing Account
-                </Link>
-              </>
-            )}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              {!loading && isAuthenticated ? (
+                <>
+                  <Link to="/dashboard" className="sg-btn-primary px-5 py-2.5">
+                    <span>Go to Dashboard</span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                  </Link>
+                  <Link to="/profile" className="sg-btn-secondary px-5 py-2.5">
+                    Profile &amp; Analytics
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link to="/register" className="sg-btn-primary px-5 py-2.5">
+                    <span>Create Account</span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                  </Link>
+                  <Link to="/login" className="sg-btn-secondary px-5 py-2.5">
+                    Sign In to Existing Account
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </section>
 
-        <section className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <div
-                key={feature.title}
-                className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 transition hover:border-slate-700"
-              >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-                  <Icon className="h-5 w-5" />
+        <section className="mt-10">
+          <div className="mb-5">
+            <h2 className="text-lg font-semibold text-[#292524]">Core Capabilities</h2>
+            <p className="mt-0.5 text-sm text-[#6B625B]">
+              Everything needed to record, audit, and organize personal expenses.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <div key={feature.title} className="sg-card p-6">
+                  <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-md border border-[#E8DCC6] bg-[#FAF7F1] text-[#722F37]">
+                    <Icon className="h-4 w-4" strokeWidth={1.75} />
+                  </div>
+                  <h3 className="text-sm font-semibold text-[#292524]">{feature.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#57534E]">
+                    {feature.description}
+                  </p>
                 </div>
-                <h2 className="text-base font-semibold text-white">{feature.title}</h2>
-                <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                  {feature.description}
-                </p>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </section>
 
-        <section className="mt-12 rounded-2xl border border-slate-800 bg-slate-900/50 p-6 sm:p-8">
+        <section className="mt-10 rounded-lg border border-[#E8DCC6] bg-white p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
-              <h2 className="text-lg font-semibold text-white">Seven Everyday Categories</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Every expense fits cleanly into one of seven categories so your monthly totals and
-                charts stay organized.
+              <h2 className="text-base font-semibold text-[#292524]">
+                Seven Standardized Categories
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#6B625B]">
+                Every transaction maps cleanly to one of seven categories so filters, summaries,
+                and spending charts remain consistent.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {CATEGORIES.map((category) => (
+              {EXPENSE_CATEGORIES.map((category) => (
                 <span
                   key={category}
-                  className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1 text-xs font-medium text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E8DCC6] bg-[#FAF7F1] px-3 py-1.5 text-xs font-medium text-[#292524]"
                 >
-                  {category}
+                  <Check className="h-3 w-3 text-[#722F37]" strokeWidth={2} />
+                  {formatCategoryLabel(category)}
                 </span>
               ))}
             </div>
@@ -205,8 +187,8 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-        SpendGrid · Personal Expense Tracker
+      <footer className="border-t border-[#E8DCC6] bg-white py-6 text-center text-xs text-[#6B625B]">
+        SpendGrid · Personal Finance Management
       </footer>
     </div>
   );

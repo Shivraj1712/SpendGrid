@@ -5,18 +5,18 @@ const ToastContext = createContext(null);
 
 const TOAST_STYLES = {
   success: {
-    container: "border-emerald-500/30 bg-slate-900/95 text-emerald-100",
-    icon: "text-emerald-400",
+    accent: "border-l-4 border-l-[#2F5541]",
+    icon: "text-[#2F5541]",
     Component: CheckCircle2,
   },
   error: {
-    container: "border-rose-500/35 bg-slate-900/95 text-rose-100",
-    icon: "text-rose-400",
+    accent: "border-l-4 border-l-[#991B1B]",
+    icon: "text-[#991B1B]",
     Component: AlertCircle,
   },
   info: {
-    container: "border-cyan-500/30 bg-slate-900/95 text-slate-100",
-    icon: "text-cyan-400",
+    accent: "border-l-4 border-l-[#722F37]",
+    icon: "text-[#722F37]",
     Component: Info,
   },
 };
@@ -77,17 +77,19 @@ export function ToastProvider({ children }) {
             <div
               key={item.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-2xl backdrop-blur transition-all ${style.container}`}
+              className={`sg-toast-enter pointer-events-auto flex items-start gap-3 rounded-lg border border-[#E8DCC6] bg-white px-4 py-3 text-[#292524] shadow-md ${style.accent}`}
             >
-              <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${style.icon}`} />
-              <p className="flex-1 text-xs font-medium leading-relaxed">{item.message}</p>
+              <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${style.icon}`} strokeWidth={1.75} />
+              <p className="flex-1 text-xs font-medium leading-relaxed text-[#292524]">
+                {item.message}
+              </p>
               <button
                 type="button"
                 onClick={() => dismissToast(item.id)}
-                className="rounded p-0.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                className="rounded p-0.5 text-[#6B625B] hover:bg-[#FAF7F1] hover:text-[#292524]"
                 aria-label="Dismiss notification"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
             </div>
           );

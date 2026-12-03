@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { Wallet } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Landmark } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
@@ -12,6 +12,7 @@ export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -27,7 +28,7 @@ export default function Register() {
     const trimmedEmail = email.trim();
 
     if (!trimmedName) {
-      setError("Name is required.");
+      setError("Full name is required.");
       return;
     }
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -42,94 +43,122 @@ export default function Register() {
     setSubmitting(true);
     try {
       await register({ name: trimmedName, email: trimmedEmail, password });
-      toast.success("Account created! Welcome to SpendGrid.");
+      toast.success("Account created. Welcome to SpendGrid.");
       navigate("/dashboard", { replace: true });
     } catch (err) {
       const msg = err.message || "Could not create your account. Please try again.";
       setError(msg);
-      toast.error(msg);
+      if (!err.status || err.status >= 500) {
+        toast.error(msg);
+      }
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl">
-        <div className="mb-6 flex items-center gap-3">
-          <Link
-            to="/"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/25"
-            aria-label="Back to SpendGrid home"
-          >
-            <Wallet className="h-5 w-5" />
+    <div className="flex min-h-screen flex-col justify-center bg-[#FAF7F1] px-4 py-12">
+      <div className="sg-page-enter mx-auto w-full max-w-md">
+        <div className="mb-6 flex items-center justify-center">
+          <Link to="/" className="flex items-center gap-2.5 text-[#292524]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#722F37] text-white">
+              <Landmark className="h-4 w-4" strokeWidth={1.75} />
+            </div>
+            <span className="font-display text-xl font-bold tracking-tight">SpendGrid</span>
           </Link>
-          <div>
-            <h1 className="text-xl font-bold text-white">Create your account</h1>
-            <p className="text-xs text-slate-400">Start tracking your expenses with SpendGrid</p>
-          </div>
         </div>
 
-        {error && (
-          <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">Name</label>
-            <input
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your full name"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-emerald-500"
-            />
+        <div className="sg-card p-7 sm:p-8">
+          <div className="mb-6">
+            <h1 className="text-xl font-semibold text-[#292524]">Create your account</h1>
+            <p className="mt-1 text-xs text-[#6B625B]">
+              Start organizing your personal expenses in INR.
+            </p>
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">Email</label>
-            <input
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-emerald-500"
-            />
-          </div>
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 flex items-start gap-2.5 rounded-md border border-[#F5C2C7] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#991B1B]"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span>{error}</span>
+            </div>
+          )}
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">Password</label>
-            <input
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 8 characters"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-emerald-500"
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="register-name" className="sg-label">
+                Full name
+              </label>
+              <input
+                id="register-name"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your full name"
+                className="sg-input"
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
-          >
-            {submitting ? "Creating account..." : "Create Account"}
-          </button>
-        </form>
+            <div>
+              <label htmlFor="register-email" className="sg-label">
+                Email address
+              </label>
+              <input
+                id="register-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="sg-input"
+              />
+            </div>
 
-        <p className="mt-6 text-center text-xs text-slate-400">
-          Already have an account?{" "}
-          <Link to="/login" className="font-medium text-emerald-400 hover:text-emerald-300">
-            Sign in
-          </Link>
-        </p>
+            <div>
+              <label htmlFor="register-password" className="sg-label">
+                Password <span className="font-normal text-[#8C8177]">(min 8 characters)</span>
+              </label>
+              <div className="relative">
+                <input
+                  id="register-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Create a password"
+                  className="sg-input pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#6B625B] hover:text-[#292524]"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" strokeWidth={1.75} />
+                  ) : (
+                    <Eye className="h-4 w-4" strokeWidth={1.75} />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" disabled={submitting} className="sg-btn-primary w-full py-2.5">
+              {submitting ? "Creating account..." : "Create Account"}
+            </button>
+          </form>
+
+          <p className="mt-6 border-t border-[#E8DCC6] pt-5 text-center text-xs text-[#6B625B]">
+            Already have an account?{" "}
+            <Link to="/login" className="font-semibold text-[#722F37] hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
 }
-

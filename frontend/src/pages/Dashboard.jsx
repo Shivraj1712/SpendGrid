@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Plus, Search, X } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Calculator,
+  Filter,
+  Layers,
+  Plus,
+  Receipt,
+  RefreshCw,
+  Search,
+  Wallet,
+  X,
+} from "lucide-react";
 import {
   EXPENSE_CATEGORIES,
   createExpense,
@@ -10,11 +22,13 @@ import {
   searchExpenses,
   updateExpense,
 } from "../api/expenses";
+import CategoryChart from "../components/CategoryChart";
 import DeleteExpenseModal from "../components/DeleteExpenseModal";
 import ExpenseFormModal from "../components/ExpenseFormModal";
 import ExpenseList from "../components/ExpenseList";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { formatCategoryLabel, formatINR } from "../utils/formatters";
 
 export default function Dashboard() {
   const { profile, refreshProfile } = useAuth();
@@ -34,27 +48,30 @@ export default function Dashboard() {
   const [submittingModal, setSubmittingModal] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
 
-  const loadExpenses = useCallback(async ({ search = "", category = "all" } = {}) => {
-    setLoadingExpenses(true);
-    setError("");
-    try {
-      let data = [];
-      if (search.trim() !== "") {
-        data = await searchExpenses(search);
-      } else if (category !== "all") {
-        data = await filterExpensesByCategory(category);
-      } else {
-        data = await getExpenses();
+  const loadExpenses = useCallback(
+    async ({ search = "", category = "all" } = {}) => {
+      setLoadingExpenses(true);
+      setError("");
+      try {
+        let data = [];
+        if (search.trim() !== "") {
+          data = await searchExpenses(search);
+        } else if (category !== "all") {
+          data = await filterExpensesByCategory(category);
+        } else {
+          data = await getExpenses();
+        }
+        setExpenses(Array.isArray(data) ? data : []);
+      } catch (err) {
+        const msg = err.message || "Could not load your expenses.";
+        setError(msg);
+        toast.error(msg);
+      } finally {
+        setLoadingExpenses(false);
       }
-      setExpenses(Array.isArray(data) ? data : []);
-    } catch (err) {
-      const msg = err.message || "Could not load your expenses.";
-      setError(msg);
-      toast.error(msg);
-    } finally {
-      setLoadingExpenses(false);
-    }
-  }, [toast]);
+    },
+    [toast]
+  );
 
   useEffect(() => {
     loadExpenses({ search: "", category: "all" });
@@ -107,10 +124,10 @@ export default function Dashboard() {
     try {
       if (editingExpense) {
         await updateExpense(editingExpense.expense_id, payload);
-        toast.success("Expense updated successfully.");
+        toast.success("Expense updated.");
       } else {
         await createExpense(payload);
-        toast.success("Expense added successfully.");
+        toast.success("Expense added.");
       }
       await Promise.all([
         loadExpenses({ search: activeSearch, category: activeCategory }),
@@ -143,158 +160,218 @@ export default function Dashboard() {
 
   const totalAmount = Number(profile?.total_stats?.total_amount ?? 0);
   const totalCount = Number(profile?.total_stats?.no_of_expenses ?? 0);
+  const averageAmount = totalCount > 0 ? Math.round(totalAmount / totalCount) : 0;
   const isFiltered = Boolean(activeSearch) || activeCategory !== "all";
 
   return (
     <>
-      <main className="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6">
+      <main className="sg-page-enter mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">Expenses</h1>
-            <p className="mt-0.5 text-sm text-slate-400">
-              Add, search, and organize your transactions in one place.
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[#292524]">
+              Expense Dashboard
+            </h1>
+            <p className="mt-1 text-xs text-[#6B625B] sm:text-sm">
+              Monitor your spending, filter transactions, and keep your ledger up to date.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <Link
-              to="/profile"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
-            >
-              <span>View Analytics</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link to="/profile" className="sg-btn-secondary text-xs">
+              <span>Full Analytics</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#6B625B]" strokeWidth={1.75} />
             </Link>
-            <button
-              type="button"
-              onClick={openCreateModal}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 sm:text-sm"
-            >
-              <Plus className="h-4 w-4" />
+            <button type="button" onClick={openCreateModal} className="sg-btn-primary text-xs sm:text-sm">
+              <Plus className="h-4 w-4" strokeWidth={1.75} />
               <span>Add Expense</span>
             </button>
           </div>
         </div>
 
-        <section className="grid grid-cols-1 divide-y divide-slate-800/80 rounded-2xl border border-slate-800/90 bg-slate-900/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="flex items-center justify-between px-5 py-3.5">
-            <span className="text-xs font-medium text-slate-400">
-              {isFiltered ? "Filtered Total" : "Current View"}
-            </span>
-            <span className="text-sm font-bold tabular-nums text-white">
-              {visibleTotal.toLocaleString()}{" "}
-              <span className="font-normal text-slate-400">
-                ({expenses.length} {expenses.length === 1 ? "item" : "items"})
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="sg-card p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[#6B625B]">Lifetime Spend</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#E8DCC6] bg-[#FAF7F1] text-[#722F37]">
+                <Wallet className="h-4 w-4" strokeWidth={1.75} />
+              </div>
+            </div>
+            <p className="mt-3 text-2xl font-bold tabular-nums text-[#292524]">
+              {formatINR(totalAmount)}
+            </p>
+            <p className="mt-1 text-xs text-[#6B625B]">All recorded expenses</p>
+          </div>
+
+          <div className="sg-card p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[#6B625B]">Total Transactions</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#E8DCC6] bg-[#FAF7F1] text-[#722F37]">
+                <Receipt className="h-4 w-4" strokeWidth={1.75} />
+              </div>
+            </div>
+            <p className="mt-3 text-2xl font-bold tabular-nums text-[#292524]">
+              {totalCount.toLocaleString("en-IN")}
+            </p>
+            <p className="mt-1 text-xs text-[#6B625B]">
+              {totalCount === 1 ? "1 recorded entry" : `${totalCount.toLocaleString("en-IN")} recorded entries`}
+            </p>
+          </div>
+
+          <div className="sg-card p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[#6B625B]">Average Expense</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#E8DCC6] bg-[#FAF7F1] text-[#722F37]">
+                <Calculator className="h-4 w-4" strokeWidth={1.75} />
+              </div>
+            </div>
+            <p className="mt-3 text-2xl font-bold tabular-nums text-[#292524]">
+              {formatINR(averageAmount)}
+            </p>
+            <p className="mt-1 text-xs text-[#6B625B]">Per recorded transaction</p>
+          </div>
+
+          <div className="sg-card p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[#6B625B]">
+                {isFiltered ? "Filtered View" : "Current View"}
               </span>
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between px-5 py-3.5">
-            <span className="text-xs font-medium text-slate-400">Lifetime Spend</span>
-            <span className="text-sm font-bold tabular-nums text-emerald-400">
-              {totalAmount.toLocaleString()}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between px-5 py-3.5">
-            <span className="text-xs font-medium text-slate-400">Total Recorded</span>
-            <span className="text-sm font-bold tabular-nums text-white">
-              {totalCount.toLocaleString()} {totalCount === 1 ? "entry" : "entries"}
-            </span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#E8DCC6] bg-[#FAF7F1] text-[#722F37]">
+                <Layers className="h-4 w-4" strokeWidth={1.75} />
+              </div>
+            </div>
+            <p className="mt-3 text-2xl font-bold tabular-nums text-[#722F37]">
+              {formatINR(visibleTotal)}
+            </p>
+            <p className="mt-1 text-xs text-[#6B625B]">
+              Showing {expenses.length} {expenses.length === 1 ? "item" : "items"}
+            </p>
           </div>
         </section>
 
-        <section className="space-y-4">
-          <div className="flex flex-col gap-3 rounded-2xl border border-slate-800/90 bg-slate-900/60 p-4">
-            <form onSubmit={handleSearchSubmit} className="flex flex-col gap-2 sm:flex-row">
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                <input
-                  type="text"
-                  value={searchInput}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    setSearchInput(next);
-                    if (next.trim() === "" && activeSearch !== "") {
-                      setActiveSearch("");
-                      loadExpenses({ search: "", category: activeCategory });
-                    }
-                  }}
-                  placeholder="Search by title, description, or exact amount..."
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 py-2.5 pl-10 pr-9 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-emerald-500"
-                />
-                {searchInput && (
+        <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          <div className="space-y-4 xl:col-span-8">
+            <div className="sg-card space-y-3 p-4">
+              <form onSubmit={handleSearchSubmit} className="flex flex-col gap-2 sm:flex-row">
+                <div className="relative flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C8177]"
+                    strokeWidth={1.75}
+                  />
+                  <input
+                    type="text"
+                    value={searchInput}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setSearchInput(next);
+                      if (next.trim() === "" && activeSearch !== "") {
+                        setActiveSearch("");
+                        loadExpenses({ search: "", category: activeCategory });
+                      }
+                    }}
+                    placeholder="Search by title, description, or exact INR amount..."
+                    aria-label="Search expenses"
+                    className="sg-input pl-9 pr-9"
+                  />
+                  {searchInput && (
+                    <button
+                      type="button"
+                      onClick={handleClearSearch}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#6B625B] hover:bg-[#FAF7F1] hover:text-[#292524]"
+                      aria-label="Clear search"
+                    >
+                      <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    </button>
+                  )}
+                </div>
+                <button type="submit" className="sg-btn-secondary shrink-0 text-xs">
+                  Search
+                </button>
+              </form>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8DCC6] pt-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#6B625B]">
+                    <Filter className="h-3 w-3" strokeWidth={1.75} />
+                    Category:
+                  </span>
                   <button
                     type="button"
-                    onClick={handleClearSearch}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-white"
-                    aria-label="Clear search"
+                    onClick={() => handleCategoryChange("all")}
+                    className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                      activeCategory === "all" && !activeSearch
+                        ? "bg-[#722F37] text-white"
+                        : "border border-[#E8DCC6] bg-[#FAF7F1] text-[#57534E] hover:border-[#B7A89A] hover:text-[#292524]"
+                    }`}
                   >
-                    <X className="h-4 w-4" />
+                    All
+                  </button>
+                  {EXPENSE_CATEGORIES.map((category) => (
+                    <button
+                      key={category}
+                      type="button"
+                      onClick={() => handleCategoryChange(category)}
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                        activeCategory === category && !activeSearch
+                          ? "bg-[#722F37] text-white"
+                          : "border border-[#E8DCC6] bg-[#FAF7F1] text-[#57534E] hover:border-[#B7A89A] hover:text-[#292524]"
+                      }`}
+                    >
+                      {formatCategoryLabel(category)}
+                    </button>
+                  ))}
+                </div>
+
+                {isFiltered && (
+                  <button
+                    type="button"
+                    onClick={() => handleCategoryChange("all")}
+                    className="text-xs font-semibold text-[#722F37] hover:underline"
+                  >
+                    Reset filters
                   </button>
                 )}
               </div>
-              <button
-                type="submit"
-                className="rounded-xl bg-slate-800 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700"
-              >
-                Search
-              </button>
-            </form>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleCategoryChange("all")}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                    activeCategory === "all" && !activeSearch
-                      ? "bg-emerald-500 text-slate-950"
-                      : "border border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700 hover:text-white"
-                  }`}
-                >
-                  All
-                </button>
-                {EXPENSE_CATEGORIES.map((category) => (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => handleCategoryChange(category)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium capitalize transition ${
-                      activeCategory === category && !activeSearch
-                        ? "bg-emerald-500 text-slate-950"
-                        : "border border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700 hover:text-white"
-                    }`}
-                  >
-                    {category}
-                  </button>
-                ))}
-              </div>
-
-              {isFiltered && (
-                <button
-                  type="button"
-                  onClick={() => handleCategoryChange("all")}
-                  className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
-                >
-                  Reset filters
-                </button>
-              )}
             </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#F5C2C7] bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]"
+              >
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                  <span>{error}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    loadExpenses({ search: activeSearch, category: activeCategory })
+                  }
+                  className="inline-flex items-center gap-1 rounded border border-[#F5C2C7] bg-white px-2.5 py-1 font-medium text-[#991B1B] hover:bg-[#FEF2F2]"
+                >
+                  <RefreshCw className="h-3 w-3" strokeWidth={1.75} />
+                  Retry
+                </button>
+              </div>
+            )}
+
+            <ExpenseList
+              expenses={expenses}
+              loading={loadingExpenses}
+              deletingId={deletingId}
+              onEdit={openEditModal}
+              onDelete={setExpenseToDelete}
+              onCreate={!isFiltered ? openCreateModal : undefined}
+            />
           </div>
 
-          {error && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
-              {error}
-            </div>
-          )}
-
-          <ExpenseList
-            expenses={expenses}
-            loading={loadingExpenses}
-            deletingId={deletingId}
-            onEdit={openEditModal}
-            onDelete={setExpenseToDelete}
-          />
+          <aside className="space-y-4 xl:col-span-4">
+            <CategoryChart
+              categoryStats={profile?.category_stats || []}
+              totalAmount={totalAmount}
+              compact
+            />
+          </aside>
         </section>
       </main>
 
