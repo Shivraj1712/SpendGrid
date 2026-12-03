@@ -8,7 +8,6 @@ import {
   Receipt,
   RefreshCw,
   Search,
-  Sparkles,
   Wallet,
   X,
 } from "lucide-react";
@@ -249,16 +248,21 @@ export default function Dashboard() {
           <div className="sg-card p-4 lg:col-span-5">
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <label
-                htmlFor="fuzzy-expense-search"
+                htmlFor="expense-search"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#292524]"
               >
                 <Search className="h-3.5 w-3.5 text-[#722F37]" strokeWidth={1.75} />
                 <span>Search Expenses</span>
               </label>
-              <span className="inline-flex items-center gap-1 rounded border border-[#E8DCC6] bg-[#FAF7F1] px-2 py-0.5 text-[10px] font-medium text-[#6B625B]">
-                <Sparkles className="h-2.5 w-2.5 text-[#722F37]" strokeWidth={1.75} />
-                Fuzzy match
-              </span>
+              {hasSearch && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  className="text-xs font-semibold text-[#722F37] hover:underline"
+                >
+                  Clear
+                </button>
+              )}
             </div>
 
             <div className="relative">
@@ -267,12 +271,12 @@ export default function Dashboard() {
                 strokeWidth={1.75}
               />
               <input
-                id="fuzzy-expense-search"
+                id="expense-search"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Type title, notes, or amount (typos supported)..."
-                aria-label="Fuzzy search expenses"
+                placeholder="Search by title, description, or amount..."
+                aria-label="Search expenses"
                 className="sg-input pl-9 pr-9"
               />
               {searchQuery && (
@@ -286,25 +290,6 @@ export default function Dashboard() {
                 </button>
               )}
             </div>
-
-            <div className="mt-2 flex items-center justify-between text-[11px] text-[#6B625B]">
-              <span>
-                {hasSearch
-                  ? `${visibleExpenses.length} ${
-                      visibleExpenses.length === 1 ? "match" : "matches"
-                    } in ${activeCategory === "all" ? "All categories" : formatCategoryLabel(activeCategory)}`
-                  : "Searches instantly across loaded expenses"}
-              </span>
-              {hasSearch && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  className="font-semibold text-[#722F37] hover:underline"
-                >
-                  Clear search
-                </button>
-              )}
-            </div>
           </div>
 
           <div className="sg-card p-4 lg:col-span-7">
@@ -313,20 +298,15 @@ export default function Dashboard() {
                 <Filter className="h-3.5 w-3.5 text-[#722F37]" strokeWidth={1.75} />
                 <span>Filter by Category</span>
               </span>
-              <div className="flex items-center gap-2 text-[11px]">
-                <span className="rounded border border-[#E3C6CA] bg-[#F7EEF0] px-2 py-0.5 font-semibold text-[#722F37]">
-                  Active: {activeCategory === "all" ? "All" : formatCategoryLabel(activeCategory)}
-                </span>
-                {isFiltered && (
-                  <button
-                    type="button"
-                    onClick={handleResetAll}
-                    className="font-semibold text-[#722F37] hover:underline"
-                  >
-                    Reset all
-                  </button>
-                )}
-              </div>
+              {isFiltered && (
+                <button
+                  type="button"
+                  onClick={handleResetAll}
+                  className="text-xs font-semibold text-[#722F37] hover:underline"
+                >
+                  Reset
+                </button>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Category filters">
@@ -334,10 +314,10 @@ export default function Dashboard() {
                 type="button"
                 aria-pressed={activeCategory === "all"}
                 onClick={() => handleCategoryChange("all")}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+                className={`rounded-md px-3 py-1.5 text-xs ${
                   activeCategory === "all"
-                    ? "border border-[#722F37] bg-[#722F37] text-white shadow-xs"
-                    : "border border-[#E8DCC6] bg-[#FAF7F1] text-[#57534E] hover:border-[#B7A89A] hover:text-[#292524]"
+                    ? "border border-[#722F37] bg-[#722F37] font-semibold text-white ring-2 ring-[#722F37]/20"
+                    : "border border-[#E8DCC6] bg-[#FAF7F1] font-medium text-[#57534E] hover:border-[#B7A89A] hover:text-[#292524]"
                 }`}
               >
                 All
@@ -350,10 +330,10 @@ export default function Dashboard() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => handleCategoryChange(category)}
-                    className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+                    className={`rounded-md px-3 py-1.5 text-xs ${
                       isSelected
-                        ? "border border-[#722F37] bg-[#722F37] text-white shadow-xs"
-                        : "border border-[#E8DCC6] bg-[#FAF7F1] text-[#57534E] hover:border-[#B7A89A] hover:text-[#292524]"
+                        ? "border border-[#722F37] bg-[#722F37] font-semibold text-white ring-2 ring-[#722F37]/20"
+                        : "border border-[#E8DCC6] bg-[#FAF7F1] font-medium text-[#57534E] hover:border-[#B7A89A] hover:text-[#292524]"
                     }`}
                   >
                     {formatCategoryLabel(category)}
