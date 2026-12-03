@@ -123,7 +123,7 @@ export default function Navbar() {
 
   async function handleLogout() {
     await logout();
-    toast.info("You have been signed out.");
+    toast.info("Signed out", "Your session has been closed safely.");
     navigate("/login", { replace: true });
   }
 

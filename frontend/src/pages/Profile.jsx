@@ -45,14 +45,14 @@ export default function Profile() {
   function handleDetailsClose(message) {
     setDetailsModalOpen(false);
     if (typeof message === "string" && message) {
-      toast.success(message);
+      toast.success("Profile updated", message);
     }
   }
 
   function handlePasswordClose(message) {
     setPasswordModalOpen(false);
     if (typeof message === "string" && message) {
-      toast.success(message);
+      toast.success("Password updated", message);
     }
   }
 

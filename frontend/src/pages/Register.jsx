@@ -43,13 +43,13 @@ export default function Register() {
     setSubmitting(true);
     try {
       await register({ name: trimmedName, email: trimmedEmail, password });
-      toast.success("Account created. Welcome to SpendGrid.");
+      toast.success("Account created", "Your SpendGrid ledger is ready.");
       navigate("/dashboard", { replace: true });
     } catch (err) {
       const msg = err.message || "Could not create your account. Please try again.";
       setError(msg);
       if (!err.status || err.status >= 500) {
-        toast.error(msg);
+        toast.error("Registration failed", msg);
       }
     } finally {
       setSubmitting(false);
