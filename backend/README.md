@@ -1,102 +1,149 @@
 # SpendGrid Backend
 
-REST API for SpendGrid v2.0 built with **Go**, **Fiber v3**, and **PostgreSQL** (`pgxpool`), featuring layered architecture, structured JSON logging, rate limiting, and HTTP-only JWT cookie authentication.
+The REST API powering SpendGrid. Built with **Go**, **Fiber v3**, and **PostgreSQL**, using `pgx/v5` for database access and a layered handler–service–repository structure.
 
----
+## Live Links
 
-## Architecture & Directory Layout
+- **Deployed API:** https://spendgrid.onrender.com
+- **Swagger UI:** https://spendgrid.onrender.com/api/v2/docs/
+- **OpenAPI specification:** [docs/openapi.yaml](docs/openapi.yaml)
+- **Frontend application:** https://spendgridv2.vercel.app
+
+## Technology Stack
+
+- Go
+- Fiber v3
+- PostgreSQL with pgx/v5 connection pooling
+- JWT access and refresh tokens
+- HTTP-only cookies
+- bcrypt password hashing
+- go-playground/validator
+- OpenAPI 3.0.3 and Swagger UI
+
+## Architecture
 
 ```text
 backend/
-├── cmd/api/main.go               # Server entrypoint, JSON logger, graceful shutdown
+├── cmd/api/main.go
 ├── db/
-│   ├── migrations/               # SQL schema migrations (users, expenses, indexes)
+│   ├── migrations/
 │   └── schema.sql
 ├── docs/
-│   ├── index.html                # Swagger UI served at /api/v2/docs/
-│   └── openapi.yaml              # OpenAPI 3.0.3 specification
+│   ├── index.html
+│   └── openapi.yaml
 └── internal/
-    ├── app/app.go                # Fiber setup, proxy config, DB pool, routes, hooks
-    ├── auth/                     # HS256 JWT generation/verification & bcrypt hashing
-    ├── config/config.go          # Environment variable loader
-    ├── database/postgres.go      # pgxpool setup & startup ping check
-    ├── handler/                  # HTTP handlers for user & expense routes
-    ├── middleware/middleware.go  # CORS, request logger, recover, error handler, rate limiter, auth
-    ├── models/                   # Domain structs & aggregate stats models
-    ├── repository/               # PostgreSQL queries via pgx/v5
-    ├── routes/                   # Route group definitions (/api/v2/user, /api/v2/expense)
-    ├── service/                  # Business logic layer
-    ├── utils/helper.go           # Parsing & category validation helpers
-    └── validator/                # Request structs & go-playground/validator wiring
+    ├── app/          # Fiber setup, database and dependency wiring
+    ├── auth/         # JWT and password utilities
+    ├── config/       # Environment configuration
+    ├── database/     # PostgreSQL connection pool
+    ├── handler/      # HTTP request handlers
+    ├── middleware/   # CORS, authentication, logging, recovery and rate limiting
+    ├── models/       # User, expense and statistics models
+    ├── repository/   # PostgreSQL queries
+    ├── routes/       # Route registration
+    ├── service/      # Application/business logic
+    ├── utils/        # Shared helpers
+    └── validator/    # Request validation
 ```
 
----
+The application separates HTTP concerns, business logic, and database access. Constructors inject repository and service dependencies through interfaces, keeping layers independently testable.
+
+## Features
+
+- User registration, login, logout, and profile management.
+- JWT access/refresh token authentication through HTTP-only cookies.
+- bcrypt password hashing.
+- Expense creation, listing, updating, and deletion.
+- User-scoped expense search and category filtering.
+- Total spending and category-wise statistics.
+- Request IDs, structured JSON logging, panic recovery, CORS, and rate limiting.
+- OpenAPI specification served with Swagger UI.
+
+## API Routes
+
+Base path: `/api/v2`
+
+### User routes
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/user/register` | Public | Register an account |
+| POST | `/user/login` | Public | Authenticate an account |
+| POST | `/user/logout` | Authenticated | Clear authentication cookies |
+| GET | `/user/profile` | Authenticated | Retrieve profile and spending statistics |
+| PUT | `/user/profile` | Authenticated | Update profile details |
+| PUT | `/user/password` | Authenticated | Change account password |
+
+### Expense routes
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/expense/` | Authenticated | List the current user's expenses |
+| POST | `/expense/` | Authenticated | Create an expense |
+| PUT | `/expense/:id` | Authenticated | Update an expense |
+| DELETE | `/expense/:id` | Authenticated | Delete an expense |
+| GET | `/expense/search?search=` | Authenticated | Search expenses |
+| GET | `/expense/filter?category=` | Authenticated | Filter by category |
+
+Supported categories: `food`, `entertainment`, `utilities`, `transport`, `shopping`, `health`, and `others`.
+
+For exact request/response schemas and status codes, use the [Swagger documentation](https://spendgrid.onrender.com/api/v2/docs/).
 
 ## Environment Variables
 
-Create `backend/.env` for local development (or configure these in your hosting dashboard):
+Create a `.env` file in the `backend/` directory for local development:
 
 ```env
 PORT=8080
 DATABASE_URL=postgres://user:password@localhost:5432/spendgrid?sslmode=disable
-ACCESS_SECRET=replace-with-random-access-secret
-REFRESH_SECRET=replace-with-random-refresh-secret
+ACCESS_SECRET=replace-with-a-long-random-secret
+REFRESH_SECRET=replace-with-a-different-long-random-secret
 FRONTEND_ORIGIN=http://localhost:5173
 ```
 
-- `FRONTEND_ORIGIN` must match the exact frontend origin (no trailing slash) for credentialed CORS cookies.
+| Variable | Purpose |
+|---|---|
+| `PORT` | HTTP server port |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `ACCESS_SECRET` | JWT access-token signing secret |
+| `REFRESH_SECRET` | JWT refresh-token signing secret |
+| `FRONTEND_ORIGIN` | Allowed frontend origin for credentialed CORS |
 
----
+Never commit real credentials or production secrets.
 
-## Running Locally
+## Local Development
 
-1. Apply the initial SQL migration in `db/migrations/20261128120101_init_schema.sql` to your PostgreSQL database.
-2. Start the server from `backend/`:
+### Prerequisites
+
+- Go version specified in `go.mod`
+- PostgreSQL
+
+1. Create a PostgreSQL database.
+2. Apply the SQL migration in `db/migrations/`.
+3. Configure the environment variables.
+4. From the `backend/` directory, run:
 
 ```bash
+go mod download
 go run ./cmd/api
 ```
 
-Or with `air` hot reload:
+The API runs on `http://localhost:8080`. Local Swagger UI is available at `http://localhost:8080/api/v2/docs/`.
 
-```bash
-air
-```
+## Deployment — Render
 
-Swagger UI is available at `http://localhost:8080/api/v2/docs/` while the server is running.
+The backend is deployed as a Render web service.
 
----
+| Setting | Value |
+|---|---|
+| Root Directory | `backend` |
+| Build Command | `go build -o server ./cmd/api` |
+| Start Command | `./server` |
 
-## API Routes
+Set the environment variables listed above in the Render service's Environment section. For production, set `FRONTEND_ORIGIN` to `https://spendgridv2.vercel.app` and use secure database credentials and distinct, strong JWT secrets.
 
-### User (`/api/v2/user`)
-| Method | Path | Auth | Description |
-| --- | --- | --- | --- |
-| `POST` | `/register` | Public | Register user and set `SpendGrid_RefreshToken` cookie |
-| `POST` | `/login` | Public | Authenticate user and set `SpendGrid_RefreshToken` cookie |
-| `POST` | `/logout` | Cookie | Expire access & refresh cookies |
-| `GET` | `/profile` | Cookie | Fetch user details, `total_stats`, and `category_stats` |
-| `PUT` | `/profile` | Cookie | Update `name` and `email` |
-| `PUT` | `/password` | Cookie | Update password (min 8 chars) |
-
-### Expense (`/api/v2/expense`)
-| Method | Path | Auth | Description |
-| --- | --- | --- | --- |
-| `GET` | `/` | Cookie | List all expenses for the authenticated user |
-| `POST` | `/` | Cookie | Create a new expense |
-| `PUT` | `/:id` | Cookie | Update an expense by UUID |
-| `DELETE` | `/:id` | Cookie | Delete an expense by UUID |
-| `GET` | `/search?search=` | Cookie | Search by title/description or exact integer amount |
-| `GET` | `/filter?category=` | Cookie | Filter by one of the 7 supported categories |
-
-Supported categories: `food`, `entertainment`, `utilities`, `transport`, `shopping`, `health`, `others`.
+**Live service:** https://spendgrid.onrender.com
 
 ---
 
-## Deployment Notes (Render)
-
-- Set **Root Directory** to `backend` so `./docs` resolves correctly.
-- **Build Command:** `go build -o server ./cmd/api`
-- **Start Command:** `./server`
-- Auth cookies use `Secure: true` and `SameSite=None` for cross-origin HTTPS requests from Vercel, and Fiber is configured with `TrustProxy: true`, `ProxyHeader: X-Forwarded-For`, and `TrustProxyConfig` (`Private`, `LinkLocal`) for rate limiting behind a reverse proxy.
-
+Return to the [main SpendGrid README](../README.md).
