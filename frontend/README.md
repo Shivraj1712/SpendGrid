@@ -1,50 +1,53 @@
 # SpendGrid Frontend
 
-Single-page web application for SpendGrid v2.0 built with **React 19**, **Vite 6**, **React Router v7**, **Axios**, and **Tailwind CSS v4**.
+The web client for SpendGrid, built as a React single-page application. It provides the user interface for account management, expense tracking, search, filtering, and spending analytics.
 
----
+## Live Links
 
-## Features & Routes
+- **Live application:** https://spendgridv2.vercel.app
+- **Backend API:** https://spendgrid.onrender.com
+- **Swagger API documentation:** https://spendgrid.onrender.com/api/v2/docs/
+- **Backend source and setup:** [../backend/README.md](../backend/README.md)
 
-| Route | Access | Page | Purpose |
-| --- | --- | --- | --- |
-| `/` | Public | `Home.jsx` | Product overview, feature highlights, and session-aware CTAs |
-| `/login` | Public | `Login.jsx` | Email & password sign-in (redirects to `/dashboard` if signed in) |
-| `/register` | Public | `Register.jsx` | Account registration (redirects to `/dashboard` if signed in) |
-| `/dashboard` | Protected | `Dashboard.jsx` | Total stats, category chart, search, category filters, and expense CRUD modals |
-| `/profile` | Protected | `Profile.jsx` | Account summary with modals for editing profile details and changing password |
+## Technology Stack
 
----
+- React 19
+- Vite 6
+- React Router v7
+- Tailwind CSS v4
+- Axios
+- lucide-react
 
-## Directory Layout
+## Features and Routes
+
+| Route | Access | Description |
+|---|---|---|
+| `/` | Public | Landing page and product overview |
+| `/login` | Public | User sign-in |
+| `/register` | Public | Account registration |
+| `/dashboard` | Protected | Spending summary, category chart, expense list, search, filters, and expense actions |
+| `/profile` | Protected | Account details, profile editing, and password update |
+
+## Project Structure
 
 ```text
 frontend/
-├── .env.example                 # Safe placeholder for VITE_API_URL
 ├── index.html
 ├── package.json
-├── vercel.json                  # SPA catch-all rewrite to /index.html
 ├── vite.config.js
+├── vercel.json
 └── src/
-    ├── App.jsx                  # Router & ProtectedLayout setup
+    ├── App.jsx
     ├── main.jsx
-    ├── index.css                # Tailwind CSS v4 entry
+    ├── index.css
     ├── api/
-    │   ├── client.js            # Axios instance (withCredentials: true) & 401 handler
-    │   ├── auth.js              # User auth, profile, and password API calls
-    │   └── expenses.js          # Expense CRUD, search, and filter API calls
+    │   ├── client.js       # Axios client and API configuration
+    │   ├── auth.js         # Authentication and profile requests
+    │   └── expenses.js     # Expense API requests
+    ├── components/         # Reusable UI components and modals
     ├── context/
-    │   └── AuthContext.jsx      # Cookie-backed session hydration & user/profile state
-    ├── components/
-    │   ├── Navbar.jsx           # Persistent nav bar on protected routes
-    │   ├── ProtectedRoute.jsx   # Auth guard for /dashboard and /profile
-    │   ├── CategoryChart.jsx    # SVG donut chart & per-category breakdown
-    │   ├── ExpenseList.jsx      # Expense cards keyed by expense_id
-    │   ├── Modal.jsx            # Shared dialog wrapper (Escape/backdrop close)
-    │   ├── ExpenseFormModal.jsx # Create & edit expense modal with validation
-    │   ├── DeleteExpenseModal.jsx
-    │   ├── EditProfileModal.jsx
-    │   └── ChangePasswordModal.jsx
+    │   ├── AuthContext.jsx
+    │   └── ToastContext.jsx
     └── pages/
         ├── Home.jsx
         ├── Login.jsx
@@ -53,40 +56,67 @@ frontend/
         └── Profile.jsx
 ```
 
----
-
 ## Environment Configuration
 
-Copy `.env.example` to `.env` for local development:
+Copy the example environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-`.env.example`:
+Set the API base URL in `.env`:
 
 ```env
 VITE_API_URL=http://localhost:8080/api/v2
 ```
 
-- All API requests use `withCredentials: true` so the backend's HTTP-only cookies are sent automatically. No JWTs are stored in `localStorage` or `sessionStorage`.
+For the deployed Vercel application, configure:
 
----
-
-## Scripts
-
-```bash
-npm install      # Install dependencies
-npm run dev      # Start Vite dev server (http://localhost:5173)
-npm run build    # Production build into dist/
-npm run preview  # Preview the production build locally
+```env
+VITE_API_URL=https://spendgrid.onrender.com/api/v2
 ```
 
+The Axios client sends credentialed requests so the browser can handle the backend's HTTP-only authentication cookies. The application does not store JWTs in local or session storage.
+
+## Local Development
+
+### Prerequisites
+
+- Node.js
+- npm
+
+Install dependencies and start the Vite development server:
+
+```bash
+npm install
+npm run dev
+```
+
+The frontend is available at `http://localhost:5173`.
+
+### Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build in `dist/` |
+| `npm run preview` | Preview the production build locally |
+
+## Deployment — Vercel
+
+The frontend is deployed on Vercel.
+
+| Setting | Value |
+|---|---|
+| Root Directory | `frontend` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Environment Variable | `VITE_API_URL=https://spendgrid.onrender.com/api/v2` |
+
+The `vercel.json` rewrite sends application routes to `index.html`, allowing client-side routes such as `/dashboard` and `/profile` to load directly.
+
+**Live application:** https://spendgridv2.vercel.app
+
 ---
 
-## Deployment (Vercel)
-
-1. Import the repository in Vercel with **Root Directory** set to `frontend`.
-2. Add the environment variable `VITE_API_URL` pointing to your deployed backend base URL (e.g. `https://<your-backend-host>/api/v2`).
-3. [vercel.json](vercel.json) rewrites all routes (`/(.*)`) to `/index.html` so direct refreshes on `/dashboard`, `/profile`, `/login`, or `/register` resolve cleanly.
-
+Return to the [main SpendGrid README](../README.md).
