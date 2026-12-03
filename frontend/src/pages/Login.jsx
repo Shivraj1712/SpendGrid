@@ -34,13 +34,18 @@ export default function Login() {
     }
     try {
       await login(credentials);
-      toast.success("Welcome back to SpendGrid.");
+      toast.success(
+        isDemo ? "Demo session active" : "Signed in",
+        isDemo
+          ? "Signed in with the demo account."
+          : "Welcome back to your SpendGrid ledger."
+      );
       navigate("/dashboard", { replace: true });
     } catch (err) {
       const msg = err.message || "Wrong email or password. Please check your credentials.";
       setError(msg);
       if (!err.status || err.status >= 500) {
-        toast.error(msg);
+        toast.error("Sign in failed", msg);
       }
     } finally {
       setSubmitting(false);

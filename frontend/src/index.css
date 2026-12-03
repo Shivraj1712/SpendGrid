@@ -196,6 +196,15 @@
   }
 }
 
+@keyframes sgToastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 .sg-page-enter {
   animation: sgFadeIn 180ms cubic-bezier(0.2, 0, 0, 1);
 }
@@ -206,6 +215,13 @@
 
 .sg-toast-enter {
   animation: sgToastIn 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.sg-toast-progress {
+  transform-origin: left center;
+  animation-name: sgToastProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
