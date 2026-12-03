@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { AlertCircle } from "lucide-react";
 import { EXPENSE_CATEGORIES } from "../api/expenses";
+import { formatCategoryLabel } from "../utils/formatters";
 import Modal from "./Modal";
 
 const INITIAL_FORM = {
@@ -30,7 +32,7 @@ function validateExpenseForm(values) {
   }
 
   if (!rawAmount || !Number.isInteger(parsedAmount) || parsedAmount <= 0) {
-    errors.amount = "Amount must be a positive whole number (> 0).";
+    errors.amount = "Enter a positive whole-number amount in INR (> 0).";
   }
 
   return errors;
@@ -94,103 +96,116 @@ export default function ExpenseFormModal({
   return (
     <Modal
       isOpen={isOpen}
-      title={isEditing ? "Edit Expense" : "Add New Expense"}
-      subtitle={isEditing ? "Update the details of this expense." : "Record a new expense entry."}
+      title={isEditing ? "Edit Expense" : "Add Expense"}
+      subtitle={
+        isEditing
+          ? "Update the transaction details below."
+          : "Record a new INR expense in your ledger."
+      }
       onClose={onClose}
     >
       {apiError && (
-        <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-          {apiError}
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-md border border-[#F5C2C7] bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]"
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+          <span>{apiError}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-300">
-            Title <span className="text-slate-500">(3–50 chars)</span>
+          <label htmlFor="expense-title" className="sg-label">
+            Title <span className="font-normal text-[#8C8177]">(3–50 chars)</span>
           </label>
           <input
+            id="expense-title"
             type="text"
             value={form.title}
             onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
-            placeholder="e.g. Team Lunch"
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-emerald-500"
+            placeholder="e.g. Monthly Grocery Run"
+            className="sg-input"
           />
           {fieldErrors.title && (
-            <p className="mt-1 text-xs text-rose-400">{fieldErrors.title}</p>
+            <p className="mt-1 text-xs text-[#991B1B]">{fieldErrors.title}</p>
           )}
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-300">Description</label>
+          <label htmlFor="expense-description" className="sg-label">
+            Description
+          </label>
           <textarea
+            id="expense-description"
             rows={3}
             value={form.description}
             onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-            placeholder="What was this expense for?"
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-emerald-500"
+            placeholder="Notes or merchant details"
+            className="sg-input resize-none"
           />
           {fieldErrors.description && (
-            <p className="mt-1 text-xs text-rose-400">{fieldErrors.description}</p>
+            <p className="mt-1 text-xs text-[#991B1B]">{fieldErrors.description}</p>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Category</label>
+            <label htmlFor="expense-category" className="sg-label">
+              Category
+            </label>
             <select
+              id="expense-category"
               value={form.category}
               onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm capitalize text-white outline-none transition focus:border-emerald-500"
+              className="sg-input"
             >
               {EXPENSE_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat} className="capitalize">
-                  {cat}
+                <option key={cat} value={cat}>
+                  {formatCategoryLabel(cat)}
                 </option>
               ))}
             </select>
             {fieldErrors.category && (
-              <p className="mt-1 text-xs text-rose-400">{fieldErrors.category}</p>
+              <p className="mt-1 text-xs text-[#991B1B]">{fieldErrors.category}</p>
             )}
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">
-              Amount <span className="text-slate-500">(integer &gt; 0)</span>
+            <label htmlFor="expense-amount" className="sg-label">
+              Amount <span className="font-normal text-[#8C8177]">(INR)</span>
             </label>
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={form.amount}
-              onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
-              placeholder="450"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-emerald-500"
-            />
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-[#6B625B]">
+                ₹
+              </span>
+              <input
+                id="expense-amount"
+                type="number"
+                min="1"
+                step="1"
+                value={form.amount}
+                onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
+                placeholder="500"
+                className="sg-input pl-7 tabular-nums"
+              />
+            </div>
             {fieldErrors.amount && (
-              <p className="mt-1 text-xs text-rose-400">{fieldErrors.amount}</p>
+              <p className="mt-1 text-xs text-[#991B1B]">{fieldErrors.amount}</p>
             )}
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800"
-          >
+        <div className="flex items-center justify-end gap-2 border-t border-[#E8DCC6] pt-4">
+          <button type="button" onClick={onClose} className="sg-btn-secondary text-xs">
             Cancel
           </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
-          >
+          <button type="submit" disabled={submitting} className="sg-btn-primary text-xs">
             {submitting
               ? "Saving..."
               : isEditing
                 ? "Save Changes"
-                : "Create Expense"}
+                : "Add Expense"}
           </button>
         </div>
       </form>

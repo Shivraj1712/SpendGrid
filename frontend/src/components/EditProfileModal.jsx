@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AlertCircle } from "lucide-react";
 import Modal from "./Modal";
 
 export default function EditProfileModal({
@@ -28,7 +29,7 @@ export default function EditProfileModal({
     const trimmedEmail = email.trim();
 
     if (!trimmedName) {
-      setError("Name is required.");
+      setError("Full name is required.");
       return;
     }
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -39,9 +40,9 @@ export default function EditProfileModal({
     setSubmitting(true);
     try {
       const res = await onSubmit({ name: trimmedName, email: trimmedEmail });
-      onClose(res?.message || "Details Updated Successfully");
+      onClose(res?.message || "Profile details updated successfully.");
     } catch (err) {
-      setError(err.message || "Failed to update profile details.");
+      setError(err.message || "Could not update profile details.");
     } finally {
       setSubmitting(false);
     }
@@ -55,47 +56,53 @@ export default function EditProfileModal({
       onClose={() => onClose()}
     >
       {error && (
-        <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-          {error}
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-md border border-[#F5C2C7] bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]"
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+          <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-300">Name</label>
+          <label htmlFor="profile-name" className="sg-label">
+            Full name
+          </label>
           <input
+            id="profile-name"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your full name"
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-emerald-500"
+            className="sg-input"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-300">Email</label>
+          <label htmlFor="profile-email" className="sg-label">
+            Email address
+          </label>
           <input
+            id="profile-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-emerald-500"
+            className="sg-input"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2">
+        <div className="flex items-center justify-end gap-2 border-t border-[#E8DCC6] pt-4">
           <button
             type="button"
             onClick={() => onClose()}
-            className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800"
+            className="sg-btn-secondary text-xs"
           >
             Cancel
           </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
-          >
+          <button type="submit" disabled={submitting} className="sg-btn-primary text-xs">
             {submitting ? "Saving..." : "Save Details"}
           </button>
         </div>
@@ -103,4 +110,3 @@ export default function EditProfileModal({
     </Modal>
   );
 }
-

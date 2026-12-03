@@ -11,9 +11,11 @@ import Register from "./pages/Register";
 
 function ProtectedLayout() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-[#FAF7F1] text-[#292524]">
       <Navbar />
-      <Outlet />
+      <div className="lg:pl-60">
+        <Outlet />
+      </div>
     </div>
   );
 }
