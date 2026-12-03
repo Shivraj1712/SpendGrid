@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { AlertCircle, Eye, EyeOff, Landmark } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Landmark, UserCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+
+const DEMO_CREDENTIALS = {
+  email: "example@example.com",
+  password: "NewPassword@123",
+};
 
 export default function Login() {
   const { login, isAuthenticated, loading } = useAuth();
@@ -14,9 +19,33 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [demoSubmitting, setDemoSubmitting] = useState(false);
 
   if (!loading && isAuthenticated) {
     return <Navigate to="/dashboard" replace />;
+  }
+
+  async function performLogin(credentials, isDemo = false) {
+    setError("");
+    if (isDemo) {
+      setDemoSubmitting(true);
+    } else {
+      setSubmitting(true);
+    }
+    try {
+      await login(credentials);
+      toast.success("Welcome back to SpendGrid.");
+      navigate("/dashboard", { replace: true });
+    } catch (err) {
+      const msg = err.message || "Wrong email or password. Please check your credentials.";
+      setError(msg);
+      if (!err.status || err.status >= 500) {
+        toast.error(msg);
+      }
+    } finally {
+      setSubmitting(false);
+      setDemoSubmitting(false);
+    }
   }
 
   async function handleSubmit(e) {
@@ -33,20 +62,13 @@ export default function Login() {
       return;
     }
 
-    setSubmitting(true);
-    try {
-      await login({ email: trimmedEmail, password });
-      toast.success("Welcome back to SpendGrid.");
-      navigate("/dashboard", { replace: true });
-    } catch (err) {
-      const msg = err.message || "Wrong email or password. Please check your credentials.";
-      setError(msg);
-      if (!err.status || err.status >= 500) {
-        toast.error(msg);
-      }
-    } finally {
-      setSubmitting(false);
-    }
+    await performLogin({ email: trimmedEmail, password }, false);
+  }
+
+  async function handleDemoLogin() {
+    setEmail(DEMO_CREDENTIALS.email);
+    setPassword(DEMO_CREDENTIALS.password);
+    await performLogin(DEMO_CREDENTIALS, true);
   }
 
   return (
@@ -124,10 +146,32 @@ export default function Login() {
               </div>
             </div>
 
-            <button type="submit" disabled={submitting} className="sg-btn-primary w-full py-2.5">
+            <button
+              type="submit"
+              disabled={submitting || demoSubmitting}
+              className="sg-btn-primary w-full py-2.5"
+            >
               {submitting ? "Signing in..." : "Sign In"}
             </button>
           </form>
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-[#E8DCC6]" />
+            <span className="text-[11px] font-medium uppercase tracking-wider text-[#8C8177]">
+              or
+            </span>
+            <div className="h-px flex-1 bg-[#E8DCC6]" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleDemoLogin}
+            disabled={submitting || demoSubmitting}
+            className="sg-btn-secondary w-full py-2.5"
+          >
+            <UserCheck className="h-4 w-4 text-[#722F37]" strokeWidth={1.75} />
+            <span>{demoSubmitting ? "Signing in to demo..." : "Sign in with Demo Account"}</span>
+          </button>
 
           <p className="mt-6 border-t border-[#E8DCC6] pt-5 text-center text-xs text-[#6B625B]">
             New to SpendGrid?{" "}
