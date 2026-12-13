@@ -160,7 +160,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <main className="sg-page-enter mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6">
+      <main className="sg-page-enter mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-[#292524]">
@@ -245,7 +245,7 @@ export default function Dashboard() {
         </section>
 
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="sg-card p-4 lg:col-span-5">
+          <div className="sg-card flex h-full flex-col justify-between p-4 lg:col-span-5">
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <label
                 htmlFor="expense-search"
@@ -265,34 +265,39 @@ export default function Dashboard() {
               )}
             </div>
 
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C8177]"
-                strokeWidth={1.75}
-              />
-              <input
-                id="expense-search"
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by title, description, or amount..."
-                aria-label="Search expenses"
-                className="sg-input pl-9 pr-9"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#6B625B] hover:bg-[#FAF7F1] hover:text-[#292524]"
-                  aria-label="Clear search"
-                >
-                  <X className="h-3.5 w-3.5" strokeWidth={1.75} />
-                </button>
-              )}
+            <div>
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C8177]"
+                  strokeWidth={1.75}
+                />
+                <input
+                  id="expense-search"
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search by title, description, or amount..."
+                  aria-label="Search expenses"
+                  className="sg-input pl-9 pr-9"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#6B625B] hover:bg-[#FAF7F1] hover:text-[#292524]"
+                    aria-label="Clear search"
+                  >
+                    <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </button>
+                )}
+              </div>
+              <p className="mt-2 text-[11px] text-[#6B625B]">
+                Searches across all categories by title, notes, or exact amount.
+              </p>
             </div>
           </div>
 
-          <div className="sg-card p-4 lg:col-span-7">
+          <div className="sg-card flex h-full flex-col justify-between p-4 lg:col-span-7">
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#292524]">
                 <Filter className="h-3.5 w-3.5 text-[#722F37]" strokeWidth={1.75} />

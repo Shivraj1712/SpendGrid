@@ -30,7 +30,7 @@ export default function CategoryChart({
 
   if (items.length === 0 || computedTotal <= 0) {
     return (
-      <div className="sg-card p-5 sm:p-6">
+      <div className="sg-card flex h-full flex-col p-5 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-[#292524]">Spending by Category</h2>
@@ -40,7 +40,7 @@ export default function CategoryChart({
           </div>
           <PieChart className="h-4 w-4 text-[#B7A89A]" strokeWidth={1.75} />
         </div>
-        <div className="mt-5 flex h-40 items-center justify-center rounded-md border border-dashed border-[#E8DCC6] bg-[#FAF7F1] text-xs text-[#6B625B]">
+        <div className="mt-5 flex min-h-40 flex-1 items-center justify-center rounded-md border border-dashed border-[#E8DCC6] bg-[#FAF7F1] text-xs text-[#6B625B]">
           No category spending recorded yet
         </div>
       </div>
@@ -53,7 +53,7 @@ export default function CategoryChart({
   let cumulativeOffset = 0;
 
   return (
-    <div className="sg-card p-5 sm:p-6">
+    <div className="sg-card flex h-full flex-col p-5 sm:p-6">
       <div className="mb-5 flex items-start justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-[#292524]">Spending by Category</h2>

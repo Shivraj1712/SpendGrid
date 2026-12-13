@@ -58,7 +58,7 @@ export default function Profile() {
 
   return (
     <>
-      <main className="sg-page-enter mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6">
+      <main className="sg-page-enter mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[#292524]">
             Profile &amp; Analytics
@@ -155,7 +155,7 @@ export default function Profile() {
           </div>
         </section>
 
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <CategoryChart
               categoryStats={profile?.category_stats || []}
@@ -163,7 +163,7 @@ export default function Profile() {
             />
           </div>
 
-          <div className="sg-card overflow-hidden lg:col-span-5">
+          <div className="sg-card flex h-full flex-col overflow-hidden lg:col-span-5">
             <div className="border-b border-[#E8DCC6] px-5 py-4">
               <h2 className="text-sm font-semibold text-[#292524]">Category Ledger Summary</h2>
               <p className="mt-0.5 text-xs text-[#6B625B]">

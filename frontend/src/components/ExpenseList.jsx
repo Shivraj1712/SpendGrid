@@ -73,9 +73,9 @@ export default function ExpenseList({
                   key={expense.expense_id}
                   className="hover:bg-[#FAF7F1]/70"
                 >
-                  <td className="max-w-xs px-5 py-3.5">
-                    <p className="truncate font-medium text-[#292524]">{expense.title}</p>
-                    <p className="mt-0.5 truncate text-xs text-[#6B625B]">
+                  <td className="px-5 py-3.5">
+                    <p className="font-medium text-[#292524]">{expense.title}</p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-[#6B625B]">
                       {expense.description}
                     </p>
                   </td>
