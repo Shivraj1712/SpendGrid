@@ -27,48 +27,18 @@ Music: “Happy Beats / Business Moves, Vol. 12” by Sascha Ende, [ende.app](ht
 
 ```text
 SpendGrid/
-├── Makefile          # Convenience shortcuts (`make server`, `make tidy`)
 ├── backend/          # Go + Fiber v3 REST API, SQL migrations, OpenAPI docs
 └── frontend/         # React + Vite + Tailwind CSS SPA (Vercel-ready)
 ```
 
-For setup, architecture, and deployment details for each half, see:
+For setup, local development commands, architecture, and deployment details, see:
 - [`backend/README.md`](backend/README.md)
 - [`frontend/README.md`](frontend/README.md)
 
 ---
 
-## Quick Start (Local Development)
+## Architecture & Deployment
 
-### 1. Start the Backend
-
-```bash
-cd backend
-# Create backend/.env with PORT, DATABASE_URL, ACCESS_SECRET, REFRESH_SECRET, FRONTEND_ORIGIN
-go run ./cmd/api
-```
-
-Or using the root `Makefile` (requires `air` for hot reload):
-
-```bash
-make server
-```
-
-### 2. Start the Frontend
-
-```bash
-cd frontend
-cp .env.example .env
-npm install
-npm run dev
-```
-
-The frontend runs at `http://localhost:5173` and communicates with the backend at `http://localhost:8080/api/v2` by default.
-
----
-
-## Split Deployment Overview
-
-- **Backend (Render / Go host):** Root directory `backend`, build `go build -o server ./cmd/api`, run `./server` with production env vars (`PORT`, `DATABASE_URL`, `ACCESS_SECRET`, `REFRESH_SECRET`, `FRONTEND_ORIGIN`).
-- **Frontend (Vercel):** Root directory `frontend`, set `VITE_API_URL=https://<your-backend-host>/api/v2`, with `vercel.json` handling client-side SPA rewrites.
+- **Backend:** Go + Fiber v3 REST API paired with PostgreSQL, structured for Render or any Go hosting provider.
+- **Frontend:** React + Vite + Tailwind CSS single-page application deployed on Vercel with SPA routing support.
 
