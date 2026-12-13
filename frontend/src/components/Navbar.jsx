@@ -142,7 +142,7 @@ export default function Navbar() {
       </aside>
 
       <header className="sticky top-0 z-20 border-b border-[#E8DCC6] bg-white lg:pl-60">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
