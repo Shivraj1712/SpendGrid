@@ -1,6 +1,6 @@
-# SpendGrid
+# SpendGrid v2.0
 
-SpendGrid is a full-stack personal expense tracker built around a layered Go REST API and a React single-page application. It supports account authentication, user-scoped expense management, search and category filtering, and spending summaries.
+A personal expense tracker built as a full-stack monorepo with a **Go + Fiber v3 + PostgreSQL** REST API and a **React + Vite + Tailwind CSS** web application.
 
 ## Demo
 
