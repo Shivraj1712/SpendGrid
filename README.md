@@ -2,6 +2,14 @@
 
 A personal expense tracker built as a full-stack monorepo with a **Go + Fiber v3 + PostgreSQL** REST API and a **React + Vite + Tailwind CSS** web application.
 
+## Demo
+
+[![Watch the SpendGrid demo](videos/spendgrid-demo.jpg)](videos/spendgrid-demo.mp4)
+
+Click the preview to open the 18-second demo video.
+
+Music: “Happy Beats / Business Moves, Vol. 12” by Sascha Ende, [ende.app](https://ende.app/en), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ---
 
 ## Features
