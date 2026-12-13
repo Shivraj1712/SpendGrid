@@ -6,6 +6,8 @@ info:
     REST API for SpendGrid expense tracking, user authentication, profile management,
     category filtering, and search built with Go, Fiber v3, and PostgreSQL.
 servers:
+  - url: https://spendgrid.onrender.com
+    description: Production API
   - url: http://localhost:8080
     description: Local development server
 

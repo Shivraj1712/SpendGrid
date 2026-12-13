@@ -1,6 +1,6 @@
-# SpendGrid v2.0
+# SpendGrid
 
-A personal expense tracker built as a full-stack monorepo with a **Go + Fiber v3 + PostgreSQL** REST API and a **React + Vite + Tailwind CSS** web application.
+SpendGrid is a full-stack personal expense tracker built around a layered Go REST API and a React single-page application. It supports account authentication, user-scoped expense management, search and category filtering, and spending summaries.
 
 ## Demo
 
@@ -10,35 +10,104 @@ Click the preview to open the 18-second demo video.
 
 Music: “Happy Beats / Business Moves, Vol. 12” by Sascha Ende, [ende.app](https://ende.app/en), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
----
+## Live Application
+
+| Resource | URL |
+|---|---|
+| Frontend | https://spendgridv2.vercel.app |
+| Backend API | https://spendgrid.onrender.com |
+| API base path | https://spendgrid.onrender.com/api/v2 |
+| Swagger UI | https://spendgrid.onrender.com/api/v2/docs/ |
+| OpenAPI specification | [backend/docs/openapi.yaml](backend/docs/openapi.yaml) |
+
+The frontend and backend are deployed separately. The browser communicates with the API using credentialed requests; authentication tokens are handled through HTTP-only cookies.
 
 ## Features
 
-- **Expense Management:** Create, edit, and delete expenses with validation for title (3–50 chars), description, category, and positive whole-number amounts.
-- **Search & Category Filtering:** Search across expense titles, descriptions, or exact amounts, or filter by 7 categories (`food`, `entertainment`, `utilities`, `transport`, `shopping`, `health`, `others`).
-- **Spending Analytics:** Lifetime totals (`total_amount`, `no_of_expenses`) and per-category breakdown charts synced with the user profile.
-- **HTTP-Only Cookie Auth:** JWT access (`15m`) and refresh (`72h`) cookies with automatic token rotation and bcrypt password hashing.
-- **Account Management:** Dedicated profile page for updating account details and changing passwords.
-- **Interactive API Docs:** OpenAPI 3.0.3 spec and Swagger UI served directly by the backend at `/api/v2/docs/`.
+- **Account management:** Registration, login, logout, profile viewing and editing, and password updates.
+- **Cookie-based authentication:** JWT access and refresh tokens with HTTP-only cookies and bcrypt password hashing.
+- **Expense CRUD:** Create, list, update, and delete expenses belonging to the authenticated user.
+- **Search and filtering:** Search expenses by text or exact amount, and filter by category via the API.
+- **Spending summaries:** Lifetime expense total, transaction count, average expense, and category-wise totals.
+- **API documentation:** OpenAPI 3.0.3 specification served through Swagger UI.
 
----
+## Technology Stack
 
-## Monorepo Structure
+| Area | Technologies |
+|---|---|
+| Backend language | Go 1.27.4 |
+| HTTP framework | Fiber v3 |
+| Database | PostgreSQL |
+| Database driver | pgx/v5 and pgxpool |
+| Authentication | JWT (HS256), HTTP-only cookies, bcrypt |
+| Validation | go-playground/validator |
+| Frontend | React 19 |
+| Routing | React Router v7 |
+| Build tool | Vite 6 |
+| Styling | Tailwind CSS v4 |
+| HTTP client | Axios |
+| Icons | lucide-react |
+| API specification | OpenAPI 3.0.3, Swagger UI |
+| Hosting | Render (API), Vercel (frontend) |
+
+## Repository Structure
 
 ```text
 SpendGrid/
-├── backend/          # Go + Fiber v3 REST API, SQL migrations, OpenAPI docs
-└── frontend/         # React + Vite + Tailwind CSS SPA (Vercel-ready)
+├── backend/
+│   ├── cmd/api/                  # API entry point
+│   ├── db/
+│   │   ├── migrations/           # PostgreSQL migrations
+│   │   └── schema.sql            # Schema snapshot
+│   ├── docs/                     # OpenAPI specification and Swagger UI
+│   └── internal/
+│       ├── app/                  # Fiber setup and dependency wiring
+│       ├── auth/                 # JWT and bcrypt helpers
+│       ├── config/               # Environment configuration
+│       ├── database/             # PostgreSQL connection pool
+│       ├── handler/              # HTTP handlers
+│       ├── middleware/           # CORS, auth, logging, recovery, rate limiting
+│       ├── models/               # Domain and statistics models
+│       ├── repository/           # PostgreSQL queries
+│       ├── routes/               # API route registration
+│       ├── service/              # Business logic
+│       ├── utils/                # Shared parsing and category helpers
+│       └── validator/            # Request structs and validation
+├── frontend/
+│   ├── src/
+│   │   ├── api/                  # Axios client and API functions
+│   │   ├── components/           # Reusable components and modals
+│   │   ├── context/              # Authentication and toast state
+│   │   ├── pages/                # Home, auth, dashboard, and profile pages
+│   │   └── utils/                # INR and date formatters
+│   └── vercel.json               # SPA route rewrite
+├── videos/                       # Demo video and preview thumbnail
+├── Makefile
+└── README.md
 ```
 
-For setup, local development commands, architecture, and deployment details, see:
-- [`backend/README.md`](backend/README.md)
-- [`frontend/README.md`](frontend/README.md)
+## API Overview
 
----
+All API routes are under `/api/v2`.
 
-## Architecture & Deployment
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/user/register` | Register an account |
+| POST | `/user/login` | Authenticate |
+| POST | `/user/logout` | Clear auth cookies |
+| GET | `/user/profile` | Retrieve profile and spending statistics |
+| PUT | `/user/profile` | Update name and email |
+| PUT | `/user/password` | Update password |
+| GET / POST | `/expense/` | List or create expenses |
+| PUT / DELETE | `/expense/:id` | Update or delete an expense |
+| GET | `/expense/search?search=` | Search by text or exact amount |
+| GET | `/expense/filter?category=` | Filter by category |
 
-- **Backend:** Go + Fiber v3 REST API paired with PostgreSQL, structured for Render or any Go hosting provider.
-- **Frontend:** React + Vite + Tailwind CSS single-page application deployed on Vercel with SPA routing support.
+Supported application categories are `food`, `entertainment`, `utilities`, `transport`, `shopping`, `health`, and `others`. Expense amounts are stored as positive integer values and formatted as Indian Rupees (INR) in the frontend.
 
+For complete request and response schemas, authentication details, and status codes, see the [live Swagger UI](https://spendgrid.onrender.com/api/v2/docs/) or [OpenAPI source](backend/docs/openapi.yaml).
+
+## Component Documentation
+
+- [Backend README](backend/README.md) — architecture, routes, setup commands, configuration, and deployment.
+- [Frontend README](frontend/README.md) — pages, client integration, setup commands, and deployment.
