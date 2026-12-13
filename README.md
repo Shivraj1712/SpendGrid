@@ -4,9 +4,9 @@ A personal expense tracker built as a full-stack monorepo with a **Go + Fiber v3
 
 ## Demo
 
-[![Watch the SpendGrid demo](videos/spendgrid-demo.jpg)](videos/spendgrid-demo.mp4)
+![SpendGrid Demo](videos/spendgrid-demo.gif)
 
-Click the preview to open the 18-second demo video.
+[Download the full 1080p MP4 with audio](videos/spendgrid-demo.mp4)
 
 Music: “Happy Beats / Business Moves, Vol. 12” by Sascha Ende, [ende.app](https://ende.app/en), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
