@@ -19,15 +19,18 @@ The SpendGrid backend is a REST API written in **Go 1.27.4** with **Fiber v3** a
 - HTTP-only cookies for authentication tokens
 - bcrypt password hashing (`golang.org/x/crypto/bcrypt`)
 - go-playground/validator v10
+- Go `testing`, `stretchr/testify`, and Mockery v2 interface mocks
 - OpenAPI 3.0.3 and Swagger UI
+- Docker and GitHub Actions CI
 
 ## Architecture
 
 ```text
 backend/
+├── Dockerfile                   # Multi-stage Go + Alpine container build
 ├── cmd/
 │   └── api/
-│       └── main.go              # Entry point and graceful shutdown
+│       └── main.go              # Entry point, config check, and graceful shutdown
 ├── db/
 │   ├── migrations/              # Versioned SQL migrations
 │   └── schema.sql               # Schema snapshot
@@ -37,14 +40,15 @@ backend/
 └── internal/
     ├── app/                     # Fiber setup and dependency wiring
     ├── auth/                    # JWT provider and bcrypt helpers
-    ├── config/                  # Environment configuration
+    ├── config/                  # Environment loading, credential validation, and tests
     ├── database/                # PostgreSQL pool initialization
-    ├── handler/                 # HTTP request/response handling
+    ├── handler/                 # HTTP handlers and Fiber app.Test unit tests
     ├── middleware/              # CORS, auth, logging, recovery, rate limiting
+    ├── mocks/                   # Mockery-generated mocks for services, repos, and tokens
     ├── models/                  # User, expense, and statistics models
-    ├── repository/              # SQL queries and persistence
+    ├── repository/              # SQL queries, persistence, and unit/integration skeletons
     ├── routes/                  # Route registration
-    ├── service/                 # Business logic
+    ├── service/                 # Business logic and mocked unit tests
     ├── utils/                   # UUID, integer, and category helpers
     └── validator/               # Request structs and validation
 ```
@@ -157,20 +161,20 @@ Create `.env` in the `backend/` directory for local development:
 ```env
 PORT=8080
 DATABASE_URL=postgres://user:password@localhost:5432/spendgrid?sslmode=disable
-ACCESS_SECRET=replace-with-a-long-random-secret
-REFRESH_SECRET=replace-with-a-different-long-random-secret
+ACCESS_SECRET=replace-with-at-least-32-chars-access-secret
+REFRESH_SECRET=replace-with-at-least-32-chars-refresh-secret
 FRONTEND_ORIGIN=http://localhost:5173
 ```
 
-| Variable | Purpose | Default |
+| Variable | Purpose | Requirement / Default |
 |---|---|---|
-| `PORT` | HTTP listening port | `8080` |
-| `DATABASE_URL` | PostgreSQL connection string | Empty (required) |
-| `ACCESS_SECRET` | Access JWT signing secret | Empty (required for auth) |
-| `REFRESH_SECRET` | Refresh JWT signing secret | Empty (required for auth) |
-| `FRONTEND_ORIGIN` | Allowed credentialed CORS origin | `http://localhost:5173` |
+| `PORT` | HTTP listening port | Default `8080` |
+| `DATABASE_URL` | PostgreSQL connection string | Required (non-empty) |
+| `ACCESS_SECRET` | Access JWT signing secret | Required, minimum 32 characters |
+| `REFRESH_SECRET` | Refresh JWT signing secret | Required, minimum 32 characters |
+| `FRONTEND_ORIGIN` | Allowed credentialed CORS origin | Default `http://localhost:5173` |
 
-Never commit real database credentials or JWT secrets. Use separate, strong access and refresh secrets in production.
+`config.Fetch()` validates required credentials at startup via `validate()` using `errors.Join`—exiting immediately in `cmd/api/main.go` if `DATABASE_URL` is empty or either JWT secret is shorter than 32 characters. Never commit real database credentials or JWT secrets, and keep `ACCESS_SECRET` and `REFRESH_SECRET` distinct in production.
 
 ## Database
 
@@ -207,6 +211,25 @@ go run ./cmd/api
 ```
 
 The API listens on `http://localhost:8080`. Local Swagger UI is available at `http://localhost:8080/api/v2/docs/`.
+
+## Testing & CI
+
+Unit tests use Go's `testing` package, `github.com/stretchr/testify`, and Mockery-generated interface mocks in `internal/mocks/`:
+
+- **`internal/config/config_test.go`:** Tests default fallbacks, env overrides, and fail-fast credential validation (`Fetch()` and `validate()`).
+- **`internal/service/*_test.go`:** Tests user auth/signup/profile/update flows and expense CRUD/search/filter routing against mocked `UserRepoInterface`, `ExpenseRepoInterface`, and `TokenInterface`.
+- **`internal/handler/*_test.go`:** Tests HTTP status codes, request validation, JSON payloads, and HTTP-only cookie handling via Fiber's `app.Test` with mocked `UserServInterface` and `ExpenseServInterface`.
+- **`internal/repository/*_test.go`:** Verifies repository constructors and empty-input guards (`UpdateUserDetails` returning `fiber.ErrBadRequest`); DB-querying methods skip cleanly when run without a live PostgreSQL instance.
+
+Run tests and static checks locally without needing a `.env` file or running database:
+
+```bash
+cd backend
+go test -v ./...
+go vet ./...
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `go test ./...` and `go build ./cmd/api` automatically on pushes to `main` and `v2.0`, and pull requests targeting `main`.
 
 ## Deployment — Render
 

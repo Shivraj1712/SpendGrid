@@ -36,7 +36,7 @@ Protected routes are wrapped in an authentication-aware layout. The authenticati
 
 ### Authentication and account state
 
-- Registration, login, and logout through the backend API.
+- Registration, login (including a one-click Demo Account option on `/login`), and logout through the backend API.
 - Authentication state managed through React Context.
 - Session restoration using the backend's HTTP-only cookies.
 - Protected route handling and redirect to sign-in when authentication is no longer valid.
@@ -70,6 +70,7 @@ Protected routes are wrapped in an authentication-aware layout. The authenticati
 
 ```text
 frontend/
+├── Dockerfile
 ├── index.html
 ├── package.json
 ├── package-lock.json
@@ -191,7 +192,9 @@ Run a production build before deploying:
 npm run build
 ```
 
-## Deployment — Vercel
+## Deployment — Vercel & CI
+
+GitHub Actions (`.github/workflows/ci.yml`) verifies `npm ci` and `npm run build` automatically on pushes to `main` and `v2.0`, and pull requests targeting `main`. A multi-stage container build (`frontend/Dockerfile`) is also included alongside Vercel deployment.
 
 The frontend is deployed on Vercel.
 

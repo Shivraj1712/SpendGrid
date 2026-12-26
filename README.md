@@ -27,8 +27,10 @@ The frontend and backend are deployed separately. The browser communicates with 
 - **Account management:** Registration, login, logout, profile viewing and editing, and password updates.
 - **Cookie-based authentication:** JWT access and refresh tokens with HTTP-only cookies and bcrypt password hashing.
 - **Expense CRUD:** Create, list, update, and delete expenses belonging to the authenticated user.
-- **Search and filtering:** Search expenses by text or exact amount, and filter by category via the API.
+- **Search and filtering:** Client-side fuzzy search across loaded expenses by title, description, category, or amount, alongside backend text/exact-amount search and category filtering.
 - **Spending summaries:** Lifetime expense total, transaction count, average expense, and category-wise totals.
+- **Startup credential validation:** Fails fast on boot if `DATABASE_URL` is missing or if `ACCESS_SECRET` / `REFRESH_SECRET` are shorter than 32 characters.
+- **Automated testing & CI/CD:** Go unit tests using generated interface mocks (`testify` + Mockery) across config, service, handler, and repository layers, verified via GitHub Actions on push/PR alongside backend and frontend Dockerfiles.
 - **API documentation:** OpenAPI 3.0.3 specification served through Swagger UI.
 
 ## Technology Stack
@@ -40,13 +42,15 @@ The frontend and backend are deployed separately. The browser communicates with 
 | Database | PostgreSQL |
 | Database driver | pgx/v5 and pgxpool |
 | Authentication | JWT (HS256), HTTP-only cookies, bcrypt |
-| Validation | go-playground/validator |
+| Validation | go-playground/validator, startup config validation |
+| Backend testing | Go `testing`, `stretchr/testify`, Mockery v2 mocks |
 | Frontend | React 19 |
 | Routing | React Router v7 |
 | Build tool | Vite 6 |
 | Styling | Tailwind CSS v4 |
 | HTTP client | Axios |
 | Icons | lucide-react |
+| CI/CD & Containers | GitHub Actions, Docker |
 | API specification | OpenAPI 3.0.3, Swagger UI |
 | Hosting | Render (API), Vercel (frontend) |
 
@@ -54,7 +58,9 @@ The frontend and backend are deployed separately. The browser communicates with 
 
 ```text
 SpendGrid/
+├── .github/workflows/ci.yml      # Automated Go tests/build and frontend build checks
 ├── backend/
+│   ├── Dockerfile                # Multi-stage Go API container build
 │   ├── cmd/api/                  # API entry point
 │   ├── db/
 │   │   ├── migrations/           # PostgreSQL migrations
@@ -63,23 +69,25 @@ SpendGrid/
 │   └── internal/
 │       ├── app/                  # Fiber setup and dependency wiring
 │       ├── auth/                 # JWT and bcrypt helpers
-│       ├── config/               # Environment configuration
+│       ├── config/               # Environment loading, credential validation, and tests
 │       ├── database/             # PostgreSQL connection pool
-│       ├── handler/              # HTTP handlers
+│       ├── handler/              # HTTP handlers and Fiber app.Test unit tests
 │       ├── middleware/           # CORS, auth, logging, recovery, rate limiting
+│       ├── mocks/                # Mockery-generated interface mocks
 │       ├── models/               # Domain and statistics models
-│       ├── repository/           # PostgreSQL queries
+│       ├── repository/           # PostgreSQL queries and repository tests
 │       ├── routes/               # API route registration
-│       ├── service/              # Business logic
+│       ├── service/              # Business logic and mocked unit tests
 │       ├── utils/                # Shared parsing and category helpers
 │       └── validator/            # Request structs and validation
 ├── frontend/
+│   ├── Dockerfile                # Multi-stage Vite + Nginx container build
 │   ├── src/
 │   │   ├── api/                  # Axios client and API functions
 │   │   ├── components/           # Reusable components and modals
 │   │   ├── context/              # Authentication and toast state
 │   │   ├── pages/                # Home, auth, dashboard, and profile pages
-│   │   └── utils/                # INR and date formatters
+│   │   └── utils/                # INR/date formatters and fuzzy search
 │   └── vercel.json               # SPA route rewrite
 ├── videos/                       # Demo video and preview thumbnail
 ├── Makefile
