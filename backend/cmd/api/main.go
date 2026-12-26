@@ -17,7 +17,11 @@ func main() {
 	// Use structured JSON logs across the backend for easier parsing in containers.
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 
-	cfg := config.Fetch()
+	cfg, err := config.Fetch()
+	if err != nil {
+		slog.Error("Failed to setup the Configuration", "ERROR: ", err.Error())
+		os.Exit(1)
+	}
 	server, err := app.New(cfg)
 	if err != nil {
 		slog.Error("Failed to setup the Server", "ERROR: ", err.Error())
